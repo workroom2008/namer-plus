@@ -256,12 +256,12 @@ class MovieWatcher:
         self.__background_thread.start()
 
         tries = 0
-        while not self.get_web_port() and tries < 20:
+        while not self.get_web_port() and tries < 150:
             time.sleep(0.2)
             tries += 1
 
         if self.__namer_config.web and self.get_web_port() is None:
-            raise RuntimeError('application did not get assigned a port within 4 seconds.')
+            raise RuntimeError('Web 服务 30 秒内未分配端口。')
 
         return self
 
