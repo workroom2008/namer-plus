@@ -56,7 +56,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         with environment() as (temp_dir, fake_tpdb, config):
             targets = [new_ea(temp_dir, use_dir=False)]
             main(['-f', str(targets[0].file), '-c', str(config.config_file)])
-            output = MP4(targets[0].get_file().parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4')
+            output = MP4(targets[0].get_file().parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4')
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
 
     def test_writing_metadata_dir(self: unittest.TestCase):
@@ -66,7 +66,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         with environment() as (temp_dir, fake_tpdb, config):
             targets = [new_ea(temp_dir, use_dir=True)]
             main(['-d', str(targets[0].get_file().parent), '-c', str(config.config_file)])
-            output = MP4(targets[0].get_file().parent.parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4')
+            output = MP4(targets[0].get_file().parent.parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022)' / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4')
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
 
     def test_writing_metadata_all_dirs(self: unittest.TestCase):
@@ -85,9 +85,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 new_ea(temp_dir, use_dir=True, post_stem='2'),
             ]
             main(['-d', str(targets[0].get_file().parent.parent), '-m', '-c', str(config.config_file)])
-            output = MP4(targets[0].get_file().parent.parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4')
+            output = MP4(targets[0].get_file().parent.parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022)' / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4')
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
-            output = MP4(targets[1].get_file().parent.parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!(1).mp4')
+            output = MP4(targets[1].get_file().parent.parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022)' / 'Carmela Clutch Fabulous Anal 3-Way! (2022)(1).mp4')
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
 
     def test_writing_metadata_from_nfo(self):
@@ -119,7 +119,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 file.write(content)
 
             main(['-f', str(target_mp4_file), '-i', '-c', str(cfg_file)])
-            output = MP4(target_mp4_file.parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4')
+            output = MP4(target_mp4_file.parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4')
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
 
     def test_writing_metadata_all_dirs_files(self):
@@ -132,9 +132,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         with environment(config) as (temp_dir, fake_tpdb, config):
             targets = [new_ea(temp_dir, use_dir=False, post_stem='1'), new_ea(temp_dir, use_dir=False, post_stem='2')]
             main(['-d', str(targets[0].get_file().parent), '-m', '-c', str(config.config_file)])
-            output1 = targets[0].get_file().parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
+            output1 = targets[0].get_file().parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4'
             validate_mp4_tags(self, output1)
-            output2 = targets[1].get_file().parent / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!(1).mp4'
+            output2 = targets[1].get_file().parent / 'Carmela Clutch Fabulous Anal 3-Way! (2022)(1).mp4'
             validate_mp4_tags(self, output2)
 
     def _number_info(self):
@@ -173,11 +173,11 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             command.config = config
             output = move_to_final_location(command, self._number_info())
 
-            dest = config.dest_dir / 'Dorcel Club - 2023-07-24 - Scene'
-            self.assertEqual(output.target_movie_file, dest / 'Dorcel Club - 2023-07-24 - Scene.mp4')
-            self.assertEqual((dest / 'Dorcel Club - 2023-07-24 - Scene.chs.srt').read_text(encoding='utf-8'), 'chs')
-            self.assertEqual((dest / 'Dorcel Club - 2023-07-24 - Scene.srt').read_text(encoding='utf-8'), 'plain')
-            self.assertEqual((dest / 'Dorcel Club - 2023-07-24 - Scene.eng.ass').read_text(encoding='utf-8'), 'eng')
+            dest = config.dest_dir / 'Scene (2023)'
+            self.assertEqual(output.target_movie_file, dest / 'Scene (2023).mp4')
+            self.assertEqual((dest / 'Scene (2023).chs.srt').read_text(encoding='utf-8'), 'chs')
+            self.assertEqual((dest / 'Scene (2023).srt').read_text(encoding='utf-8'), 'plain')
+            self.assertEqual((dest / 'Scene (2023).eng.ass').read_text(encoding='utf-8'), 'eng')
             self.assertTrue((source_dir / 'other.srt').exists())
 
             # 目录输入：字幕在目录根部、视频在子目录，也要跟随改名。
@@ -195,9 +195,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             command.inplace = False
             command.config = config
             move_to_final_location(command, self._number_info())
-            dest2 = config.dest_dir / 'Dorcel Club - 2023-07-24 - Scene'
-            self.assertTrue((dest2 / 'Dorcel Club - 2023-07-24 - Scene.mp4').exists())
-            self.assertEqual((dest2 / 'Dorcel Club - 2023-07-24 - Scene.cht.vtt').read_text(encoding='utf-8'), 'cht')
+            dest2 = config.dest_dir / 'Scene (2023)'
+            self.assertTrue((dest2 / 'Scene (2023).mp4').exists())
+            self.assertEqual((dest2 / 'Scene (2023).cht.vtt').read_text(encoding='utf-8'), 'cht')
 
     def test_duplicate_skip_move_to_final(self):
         """duplicate_policy=skip 时目标已存在抛 DuplicateFileError，不覆盖不删源文件。"""
@@ -206,9 +206,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             config = sample_config()
             config.translate_mode = 'none'
             config.dest_dir = temp_dir / 'dest'
-            existing_dir = config.dest_dir / 'Dorcel Club - 2023-07-24 - Scene'
+            existing_dir = config.dest_dir / 'Scene (2023)'
             existing_dir.mkdir(parents=True)
-            existing = existing_dir / 'Dorcel Club - 2023-07-24 - Scene.mkv'
+            existing = existing_dir / 'Scene (2023).mkv'
             existing.write_bytes(b'existing')
             source = temp_dir / 'movie.mp4'
             source.write_bytes(b'new')
@@ -227,9 +227,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
     def test_duplicate_skip_process_file_to_failed(self):
         """重复时 process_file 把源文件与字幕移到 failed 并写失败日志，dest 原文件不动。"""
         with environment() as (temp_dir, _fake_tpdb, config):
-            existing_dir = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!'
+            existing_dir = config.dest_dir / 'Carmela Clutch Fabulous Anal 3-Way! (2022)'
             existing_dir.mkdir(parents=True)
-            existing = existing_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
+            existing = existing_dir / 'Carmela Clutch Fabulous Anal 3-Way! (2022).mp4'
             existing.write_bytes(b'existing')
             target = new_ea(temp_dir, use_dir=False)
             subtitle = target.get_file().parent / (target.get_file().stem + '.chs.srt')
@@ -252,7 +252,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix='test') as tmpdir:
             temp_dir = Path(tmpdir)
             config = sample_config()
-            video = temp_dir / 'Dorcel Club - 2023-07-24 - Scene.mp4'
+            video = temp_dir / 'Scene (2023).mp4'
             video.write_bytes(b'video')
             source = temp_dir / 'source.png'
             Image.new('RGBA', (10, 10), (255, 0, 0, 128)).save(source)

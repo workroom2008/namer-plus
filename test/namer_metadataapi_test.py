@@ -198,6 +198,38 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 results = match(command.parsed_file, config)
                 self.assertEqual(len(results.results), 0)
 
+    def test_fanart_source_chain(self):
+        """fanart 来源链：background_back 优先；movie 缺失用第一个可用场景图；scene 不用场景图。"""
+        from namer import metadataapi
+
+        parse = getattr(metadataapi, '__json_to_fileinfo')
+
+        def data(entry_type, back, scenes):
+            return {
+                '_id': '1', 'id': 'guid-1', 'type': entry_type, 'title': 'T', 'description': 'D',
+                'date': '2020-01-01', 'url': 'https://example.com/1', 'poster': 'https://img/poster.jpg',
+                'background': {'large': 'https://img/background.jpg'},
+                'background_back': back, 'back_image': None, 'scenes': scenes,
+                'site': {'name': 'Site', 'id': 1, 'parent_id': None, 'network_id': None},
+                'performers': [], 'tags': [], 'hashes': [],
+            }
+
+        scene_imgs = [{'background': {'large': None}}, {'background': {'large': 'https://img/scene1.jpg'}}, {'background': {'large': 'https://img/scene2.jpg'}}]
+        config = sample_config()
+        # background_back 有则用它，不看场景图。
+        info = parse(data('Movie', {'large': 'https://img/back.jpg'}, scene_imgs), 'u', '{}', None, config)
+        self.assertEqual(info.background_back_url, 'https://img/back.jpg')
+        self.assertEqual(info.background_url, 'https://img/background.jpg')
+        # movie 缺 background_back：跳过无图场景，用第一个可用场景图原图。
+        info = parse(data('Movie', {'large': None, 'full': None}, scene_imgs), 'u', '{}', None, config)
+        self.assertEqual(info.background_back_url, 'https://img/scene1.jpg')
+        # movie 两者都缺：保持为空，fanart 回退 background 单图。
+        info = parse(data('Movie', None, []), 'u', '{}', None, config)
+        self.assertIsNone(info.background_back_url)
+        # scene 类保持双图逻辑，不取场景图。
+        info = parse(data('Scene', None, scene_imgs), 'u', '{}', None, config)
+        self.assertIsNone(info.background_back_url)
+
     @mock.patch('sys.stdout', new_callable=io.StringIO)
     def test_main_metadataapi_net(self, mock_stdout):
         """
@@ -209,7 +241,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             with open(tmp_file, 'w'):
                 pass
             main(['-f', str(tmp_file), '-c', str(config.config_file)])
-            self.assertIn('Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4', mock_stdout.getvalue())
+            self.assertIn('Carmela Clutch Fabulous Anal 3-Way! (2022).mp4', mock_stdout.getvalue())
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
-"""三图原样保存：poster=TPDB background 原图，fanart/thumb=background_back 原图。
+"""三图原样保存：poster=TPDB background 原图，fanart/thumb=background_back 原图（movie 缺失时为场景图原图，来源链见 metadataapi）。
 
 用户明确要求不裁切、不缩放：竖版海报原图本身即 Emby 标准图。
-只做格式转换（统一转 JPEG，不改尺寸与比例）。缺 background_back 时
+只做格式转换（统一转 JPEG，不改尺寸与比例）。两者都缺时
 fanart/thumb 回退 background 原图。
 """
 

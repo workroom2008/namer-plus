@@ -33,7 +33,7 @@ docker pull ghcr.io/workroom2008/namer-plus:latest
 主要配置在 `namer.cfg`，也可在 Web 设置页编辑保存。关键项：
 
 - `porndb_token`：ThePornDB API Token
-- `new_relative_path_name`：整理命名模板，默认 `{tpdb_name}/{tpdb_name}.{ext}`（`{tpdb_name}` = TPDB 原样「站点 - 日期 - 标题」；也可用 `{full_site}`、`{display_date}`、`{title}`、`{number}` 等变量自组模板）。nfo 的 `title` 与文件名同构，`originaltitle/sorttitle` 为 TPDB 原标题，`num` 为 TPDB 原样命名
+- `new_relative_path_name`：整理命名模板，默认 `{title_year}/{title_year}.{ext}`（`{title_year}` =「标题 (年份)」；`{tpdb_name}` = TPDB 原样「站点 - 日期 - 标题」，也可用 `{full_site}`、`{display_date}`、`{title}`、`{number}` 等变量自组模板）。nfo 的 `title`/`num` 与文件名同名，`originaltitle/sorttitle` 为 TPDB 原标题
 - `watch_dir/work_dir/failed_dir/dest_dir`：四个目录（容器内路径）
 - `subtitle_follow`、`duplicate_policy`、`download_performer_images`、`download_trailer`、`enabled_tagging`
 - `[translate]`：`translate_mode`、`translate_engine`、`translate_base_url`、`translate_api_key`、`translate_model` 等。默认 Base URL 示例 `http://192.168.1.250:8788/v1`、模型 `glm-5.4`，可换任意 OpenAI 兼容第三方；Key 只存配置文件，不要外发。

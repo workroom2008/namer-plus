@@ -42,8 +42,8 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         """
         config = NamerConfig()
         self.assertEqual(config.del_other_files, False)
-        self.assertEqual(config.inplace_name, '{tpdb_name}.{ext}')
-        self.assertEqual(config.new_relative_path_name, '{tpdb_name}/{tpdb_name}.{ext}')
+        self.assertEqual(config.inplace_name, '{title_year}.{ext}')
+        self.assertEqual(config.new_relative_path_name, '{title_year}/{title_year}.{ext}')
         self.assertEqual(config.write_nfo, True)
         self.assertEqual(config.enabled_poster, True)
         self.assertEqual(config.download_type, ['poster', 'background'])
@@ -80,8 +80,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         self.assertEqual(info.number, 'DorcelClub.23.07.24')
         self.assertEqual(info.display_date, '2023-07-24')
         self.assertEqual(info.tpdb_name, 'Dorcel Club - 2023-07-24 - Scene Title')
-        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club - 2023-07-24 - Scene Title.mp4')
-        self.assertEqual(info.new_file_name(config.new_relative_path_name, config), 'Dorcel Club - 2023-07-24 - Scene Title/Dorcel Club - 2023-07-24 - Scene Title.mp4')
+        self.assertEqual(info.title_year, 'Scene Title (2023)')
+        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Scene Title (2023).mp4')
+        self.assertEqual(info.new_file_name(config.new_relative_path_name, config), 'Scene Title (2023)/Scene Title (2023).mp4')
         self.assertEqual(info.as_dict(config)['number'], 'DorcelClub.23.07.24')
         self.assertEqual(info.as_dict(config)['short_date'], '23.07.24')
         self.assertEqual(info.as_dict(config)['tpdb_name'], 'Dorcel Club - 2023-07-24 - Scene Title')
@@ -94,7 +95,8 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         info.original_name = 'My Sex Chronicles'
         self.assertEqual(info.display_date, '2023')
         self.assertEqual(info.tpdb_name, 'Dorcel Club - 2023 - My Sex Chronicles')
-        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club - 2023 - My Sex Chronicles.mp4')
+        self.assertEqual(info.title_year, 'My Sex Chronicles (2023)')
+        self.assertEqual(info.new_file_name(config.inplace_name, config), 'My Sex Chronicles (2023).mp4')
 
         info.type = SceneType.SCENE
         info.date = None
@@ -102,7 +104,8 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         info.original_name = None
         self.assertIsNone(info.short_date)
         self.assertEqual(info.number, 'DorcelClub')
-        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club.mp4')
+        self.assertIsNone(info.title_year)
+        self.assertEqual(info.new_file_name(config.inplace_name, config), '.mp4')
 
     def test_formatter(self):
         """

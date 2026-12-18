@@ -4,7 +4,7 @@ porndb_token=<redacted>
 # 文件名解析模板，不懂正则不要改
 name_parser = {_site}{_sep}{_optional_date}{_ts}{_name}{_dot}{_ext}
 # 原地整理命名模板。可用变量：{number}=站点.YY.MM.DD、{site}、{full_site}、{date}、{short_date}、{name}、{performers}、{resolution}、{ext} 等
-inplace_name = {tpdb_name}.{ext}
+inplace_name = {title_year}.{ext}
 inplace_name_scene =
 inplace_name_movie =
 inplace_name_jav =
@@ -90,7 +90,7 @@ extra_sleep_time = 30
 queue_limit = 0
 queue_sleep_time = 5
 # 整理后相对 dest_dir 的路径，默认 TPDB 原样「站点 - 日期 - 标题」文件夹/文件同名
-new_relative_path_name = {tpdb_name}/{tpdb_name}.{ext}
+new_relative_path_name = {title_year}/{title_year}.{ext}
 new_relative_path_name_scene =
 new_relative_path_name_movie =
 new_relative_path_name_jav =

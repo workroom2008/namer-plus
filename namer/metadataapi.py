@@ -374,6 +374,24 @@ def get_trailer(url: Optional[str], video_file: Optional[Path], namer_config: Na
     return None
 
 
+def __first_scene_background_url(data: dict) -> Optional[str]:
+    """movie 缺 background_back 时取第一个可用场景图 background.large 原图作 fanart/thumb 源。"""
+    scenes = data.get('scenes')
+    if not isinstance(scenes, list):
+        return None
+    for scene in scenes:
+        if not isinstance(scene, dict):
+            continue
+        background = scene.get('background')
+        if isinstance(background, dict):
+            url = background.get('large') or background.get('full') or background.get('medium')
+            if url:
+                return url
+        elif isinstance(background, str) and background:
+            return background
+    return None
+
+
 def __json_to_fileinfo(data: dict, url: str, json_response: str, name_parts: Optional[FileInfo], config: NamerConfig) -> LookedUpFileInfo:
     file_info = LookedUpFileInfo()
 
@@ -403,13 +421,16 @@ def __json_to_fileinfo(data: dict, url: str, json_response: str, name_parts: Opt
     if 'background' in data and data['background']:
         file_info.background_url = data['background']['large'] if data['background']['large'] else __get_default_background()
 
-    # background_back 是与 background 不同画面的大图（封底），用作 fanart/thumb 源图；
-    # 字段为 dict{full,large,medium,small}，不少条目全为 None，此时回退单图逻辑。
+    # fanart/thumb 来源链（原图不裁切）：background_back（封底大图，与 background 不同画面）
+    # 有则用它；movie 条目缺 background_back/back_image 时用第一个可用场景图
+    # scenes[].background.large 原图；都没有才回退 background 单图。scene 类保持双图逻辑不变。
     back = data.get('background_back')
     if isinstance(back, dict):
         file_info.background_back_url = back.get('large') or back.get('full') or back.get('medium')
     if not file_info.background_back_url and data.get('back_image'):
         file_info.background_back_url = data['back_image']
+    if not file_info.background_back_url and file_info.type == SceneType.MOVIE:
+        file_info.background_back_url = __first_scene_background_url(data)
 
     if 'trailer' in data:
         file_info.trailer_url = data['trailer']

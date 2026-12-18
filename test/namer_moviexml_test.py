@@ -77,13 +77,14 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             output = write_movie_xml_file(result.looked_up, config)
             root = parseString(output.encode('UTF-8'))
 
-            self.assertEqual(_text(root, 'title'), 'Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!')
+            self.assertEqual(_text(root, 'title'), 'Carmela Clutch: Fabulous Anal 3-Way! (2022)')
             self.assertEqual(_text(root, 'originaltitle'), 'Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'sorttitle'), 'Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'tagline'), '发行日期: 2022-01-03')
             self.assertEqual(_text(root, 'customrating'), 'NC-17')
             self.assertEqual(_text(root, 'mpaa'), 'NC-17')
-            self.assertEqual([s.getElementsByTagName('name')[0].firstChild.data for s in root.getElementsByTagName('set')], ['Carmela Clutch', 'Francesca Le', 'Mark Wood', 'Evil Angel'])
+            # 男性 Mark Wood 不进 set，只留女性 + 站点。
+            self.assertEqual([s.getElementsByTagName('name')[0].firstChild.data for s in root.getElementsByTagName('set')], ['Carmela Clutch', 'Francesca Le', 'Evil Angel'])
             self.assertEqual(_text(root, 'series'), 'Evil Angel')
             for field in ('studio', 'maker', 'publisher', 'label'):
                 self.assertEqual(_text(root, field), 'Gamma Enterprises', field)
@@ -102,8 +103,8 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             self.assertEqual(_text(root, 'trailer'), 'https://trailers-fame.gammacdn.com/6/7/6/5/c85676/trailers/85676_01/tr_85676_01_1080p.mp4')
 
             actors = root.getElementsByTagName('actor')
-            self.assertEqual([_text(actor, 'name') for actor in actors], ['Carmela Clutch', 'Francesca Le', 'Mark Wood'])
-            self.assertEqual([_text(actor, 'type') for actor in actors], ['Actor', 'Actor', 'Actor'])
+            self.assertEqual([_text(actor, 'name') for actor in actors], ['Carmela Clutch', 'Francesca Le'])  # 只留女性
+            self.assertEqual([_text(actor, 'type') for actor in actors], ['Actor', 'Actor'])
 
             tags = _texts(root, 'tag')
             genres = _texts(root, 'genre')
@@ -115,7 +116,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             self.assertEqual(genres, ['系列:Evil Angel', '片商:Gamma Enterprises', '发行:Gamma Enterprises', '4K'])
             self.assertEqual(len(tags), len(set(tags)))
 
-            self.assertEqual(_text(root, 'num'), 'Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!')
+            self.assertEqual(_text(root, 'num'), 'Carmela Clutch: Fabulous Anal 3-Way! (2022)')
             self.assertEqual(_text(root, 'premiered'), '2022-01-03')
             self.assertEqual(_text(root, 'releasedate'), '2022-01-03')
             self.assertEqual(_text(root, 'release'), '2022-01-03')
@@ -156,11 +157,12 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         info.original_description = 'English plot'
         info.duration = 38
         info.resolution = 1080
-        info.performers = [Performer('Jane Doe', 'Female')]
+        info.performers = [Performer('Jane Doe', 'Female'), Performer('John Doe', 'Male'), Performer('Alex Doe', None)]
         info.tags = ['Drama']
         output = write_movie_xml_file(info, config)
         root = parseString(output.encode('UTF-8'))
-        self.assertEqual(_text(root, 'title'), 'DorcelClub - 2023-07-24 - 中文标题')
+        self.assertEqual(_text(root, 'title'), 'Original Title (2023)')
+        self.assertEqual(_text(root, 'num'), 'Original Title (2023)')
         self.assertEqual(_text(root, 'originaltitle'), 'Original Title')
         self.assertEqual(_text(root, 'sorttitle'), 'Original Title')
         self.assertEqual(_text(root, 'plot'), '中文简介')
@@ -171,6 +173,9 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         self.assertEqual(_texts(root, 'tag'), ['Drama'])
         self.assertIn('1080p', _texts(root, 'genre'))
         self.assertIn('<trailer/>', output)
+        # actor/set 只留女性：男性过滤，性别判定不了的保留。
+        self.assertEqual([_text(actor, 'name') for actor in root.getElementsByTagName('actor')], ['Jane Doe', 'Alex Doe'])
+        self.assertEqual([s.getElementsByTagName('name')[0].firstChild.data for s in root.getElementsByTagName('set')], ['Jane Doe', 'Alex Doe', 'DorcelClub'])
         # 无图片/来源时不写空标签
         self.assertNotIn('<poster', output)
         self.assertNotIn('<cover', output)

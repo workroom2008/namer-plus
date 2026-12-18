@@ -3,9 +3,9 @@ Reads movie.xml (your.movie.name.nfo) of Emby/Jellyfin format in to a LookedUpFi
 allowing the metadata to be written in to video files (currently only mp4's),
 or used in renaming the video file.
 
-写入的 nfo 对齐 mdcng 产出样例（如 DorcelClub.23.07.24）：title 为 TPDB 原样命名「站点 - 日期 - 标题」，
+写入的 nfo 对齐 mdcng 产出样例（如 DorcelClub.23.07.24）：title/num 为「标题 (年份)」与文件名同名，
 originaltitle/sorttitle 为原标题，plot 只保留翻译后的简介全文（不写源简介 originalplot），outline 只写首句概要（与 plot 相同时省略），
-poster/thumb/fanart 指向同目录固定名图片；演员只进 actor/set，tag 只写 TPDB 标签，genre 只写系列/片商/发行/分辨率，不再整表双写。
+poster/thumb/fanart 指向同目录固定名图片；演员只进 actor/set 且只留女性（男性过滤、性别未知保留），tag 只写 TPDB 标签，genre 只写系列/片商/发行/分辨率，不再整表双写。
 """
 
 import re
@@ -137,6 +137,14 @@ def add_all_sub_element(doc: Document, parent: Element, name: str, text_list: Li
                 add_sub_element(doc, parent, name, text)
 
 
+def _is_male_performer(performer: Performer) -> bool:
+    """role 存 TPDB gender（Female/Male）。只过滤明确男性；判定不了（空/未知）保留。"""
+    role = str(performer.role or '').strip().lower()
+    if not role or 'female' in role:
+        return False
+    return role in ('male', 'man', 'm') or 'male' in role
+
+
 def _resolution_label(resolution: Optional[int]) -> Optional[str]:
     if not resolution:
         return None
@@ -186,10 +194,10 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
     root: Element = doc.createElement('movie')
     doc.appendChild(root)
 
-    number = info.tpdb_name or info.number
+    number = info.title_year or info.number
     original_title = info.original_name or info.name
-    # title = 站点 - 日期 - 译后（或原）标题，与文件名同构；originaltitle/sorttitle 用原标题，num 用 TPDB 原样命名。
-    title = ' - '.join(str(part).strip() for part in [info.site, info.display_date, info.name] if part and str(part).strip()) or number
+    # title/num = 「标题 (年份)」，与文件夹/文件同名；originaltitle/sorttitle 用原标题。
+    title = number
     add_sub_element(doc, root, 'title', title)
     add_sub_element(doc, root, 'originaltitle', original_title)
     add_sub_element(doc, root, 'sorttitle', original_title)
@@ -197,10 +205,11 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
     add_sub_element(doc, root, 'customrating', 'NC-17')
     add_sub_element(doc, root, 'mpaa', 'NC-17')
 
+    # nfo actor/set 只留女性演员（用户定）：男性全部过滤，性别判定不了的保留。
+    visible_performers = [performer for performer in info.performers if performer.name and not _is_male_performer(performer)]
     performer_names = [
         f'{performer.name} ({performer.disambiguation})' if config.use_disambiguation and performer.disambiguation else performer.name
-        for performer in info.performers
-        if performer.name
+        for performer in visible_performers
     ]
     # set = 每位演员与站点各一个合集（对齐 mdcng 样例），series = 站点。
     for set_name in performer_names + ([info.site] if info.site else []):
@@ -231,9 +240,7 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
     add_sub_element(doc, root, 'fanart', fanart_ref)
     add_sub_element(doc, root, 'trailer', str(trailer) if trailer else info.trailer_url, always=True)
 
-    for performer in info.performers:
-        if not performer.name:
-            continue
+    for performer in visible_performers:
         actor = doc.createElement('actor')
         root.appendChild(actor)
         add_sub_element(doc, actor, 'name', f'{performer.name} ({performer.disambiguation})' if config.use_disambiguation and performer.disambiguation else performer.name)

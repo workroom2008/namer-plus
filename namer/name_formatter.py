@@ -16,6 +16,7 @@ class PartialFormatter(string.Formatter):
         'number',
         'display_date',
         'tpdb_name',
+        'title_year',
         'title',
         'description',
         'name',

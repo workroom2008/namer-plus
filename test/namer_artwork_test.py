@@ -33,6 +33,7 @@ class ArtworkTest(unittest.TestCase):
             self.assertEqual(_size(directory / 'fanart.jpg'), (1071, 1500), 'fanart 尺寸必须原样')
             self.assertEqual(_size(directory / 'thumb.jpg'), (1071, 1500), 'thumb 尺寸必须原样')
             self.assertNotEqual(_md5(directory / 'poster.jpg'), _md5(directory / 'fanart.jpg'), 'poster 与 fanart 不同源')
+            self.assertEqual(_md5(directory / 'fanart.jpg'), _md5(directory / 'thumb.jpg'), 'thumb 与 fanart 同源原图')
             with Image.open(directory / 'poster.jpg') as img:
                 r, g, b = img.convert('RGB').getpixel((img.width // 2, img.height // 2))
             self.assertGreater(r, b, 'poster 应来自 background（红）')

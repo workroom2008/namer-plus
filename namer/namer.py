@@ -318,9 +318,8 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
         back_url = getattr(new_metadata, 'background_back_url', None)
         if back_url and ImageDownloadType.BACKGROUND in download_types:
             back = get_named_image(back_url, '.fanart-back.jpg', video_file, config)
-        # 三图方向规范化：poster 竖版、fanart 横版背景、thumb 横版缩略且互不相同。
-        # TPDB background 可能返回竖图、任一图也可能下载失败，统一按方向裁剪兜底，
-        # 绝不把竖图原样复制成 fanart/thumb。
+        # 三图原图原样保存，不裁切不缩放：poster=background 原图，
+        # fanart/thumb=background_back 原图（movie 缺失时场景图原图），thumb 与 fanart 同源。
         poster, background, thumb = ensure_artwork(
             video_file,
             poster,

@@ -163,7 +163,7 @@ class LookedUpFileInfo:
     """
     background_back_url: Optional[str] = None
     """
-    TPDB background_back 大图（与 background 不同画面），用作 fanart/thumb 源图；可能为空。
+    fanart/thumb 源图：TPDB background_back 大图（与 background 不同画面）；movie 缺失时为第一个可用场景图 background.large；可能为空。
     """
     tags: List[str] = field(default_factory=list)
     """
@@ -241,6 +241,15 @@ class LookedUpFileInfo:
         return joined or None
 
     @property
+    def title_year(self) -> Optional[str]:
+        """默认命名「标题 (年份)」，如 40 Years Old, Comes To Life (2020)；无年份只写标题。"""
+        title = str(self.original_name or self.name or '').strip()
+        if not title:
+            return None
+        matched = re.match(r'^(\d{4})', str(self.date).strip()) if self.date else None
+        return f'{title} ({matched.group(1)})' if matched else title
+
+    @property
     def number(self) -> Optional[str]:
         """mdcng 式编号：站点去空格 + '.' + 短日期，如 DorcelClub.23.07.24；无日期时只有站点。"""
         site = self.site.replace(' ', '') if self.site else None
@@ -279,6 +288,7 @@ class LookedUpFileInfo:
             'number': self.number,
             'display_date': self.display_date,
             'tpdb_name': self.tpdb_name,
+            'title_year': self.title_year,
             'title': self.original_name or self.name,
             'year': self.date[0:4] if self.date else None,
             'description': self.description,
