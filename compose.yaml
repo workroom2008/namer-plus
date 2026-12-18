@@ -12,10 +12,8 @@ services:
     volumes:
       # 持久化配置：/vol1/1000/Docker/namer/namer.cfg
       - /vol1/1000/Docker/namer:/config
-      # watch/work/failed 在 /vol2/1000/XXX/namer/ 下
+      # watch/work/failed/dest 四目录同在 /vol2/1000/XXX/namer/ 下（与源项目一致）
       - /vol2/1000/XXX/namer:/data
-      # 整理完成进已整理
-      - /vol2/1000/XXX/下载/已整理:/dest
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://127.0.0.1:6980/api/healthcheck"]

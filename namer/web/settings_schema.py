@@ -53,12 +53,12 @@ FIELD_GROUPS: List[Tuple[str, str, str, List[tuple]]] = [
     ('organize', '整理与字幕', '字幕跟随、重复处置与 watchdog 目录。', [
         ('subtitle_follow', '字幕跟随', '同名字幕随视频一起整理改名。'),
         ('subtitle_extensions', '字幕扩展名', '逗号分隔，例如 srt, ass, vtt。'),
-        ('duplicate_policy', '重复文件处置', '已整理目录已有同名文件时如何处理。', 'select', DUPLICATE_POLICY_OPTIONS),
+        ('duplicate_policy', '重复文件处置', 'dest 目录已有同名文件时如何处理。', 'select', DUPLICATE_POLICY_OPTIONS),
         ('watch_dir', '监控目录 watch_dir', '新下载文件放这里，自动处理。'),
         ('work_dir', '工作目录 work_dir', '处理中的临时目录，应保持为空。'),
         ('failed_dir', '失败目录 failed_dir', '未匹配文件移到这里，可在「文件」页手动处理。'),
         ('dest_dir', '整理完成目录 dest_dir', '整理好的文件输出到这里。'),
-        ('new_relative_path_name', '输出路径模板', '相对 dest_dir 的路径，默认文件夹/文件同名。'),
+        ('new_relative_path_name', '输出路径模板', '相对 dest_dir 的路径，默认 {tpdb_name}/{tpdb_name}.{ext}，即 TPDB 原样「站点 - 日期 - 标题」文件夹/文件同名。'),
         ('new_relative_path_name_scene', '输出路径模板（场景）', '留空则用上面的通用模板。'),
         ('new_relative_path_name_movie', '输出路径模板（电影）', '留空则用上面的通用模板。'),
         ('new_relative_path_name_jav', '输出路径模板（JAV）', '留空则用上面的通用模板。'),
@@ -88,7 +88,7 @@ FIELD_GROUPS: List[Tuple[str, str, str, List[tuple]]] = [
     ('naming', '基本与命名', 'ThePornDB 令牌与文件名解析/命名模板。', [
         ('porndb_token', 'ThePornDB API Token', '注册地址 theporndb.net，留空表示不修改。', 'password'),
         ('name_parser', '文件名解析模板', '不懂正则不要改。'),
-        ('inplace_name', '原地命名模板', '可用变量：{number}、{site}、{full_site}、{date}、{name}、{performers}、{ext} 等。'),
+        ('inplace_name', '原地命名模板', '可用变量：{tpdb_name}（站点 - 日期 - 标题）、{display_date}、{number}、{site}、{full_site}、{date}、{name}、{title}、{performers}、{ext} 等。'),
         ('inplace_name_scene', '原地命名模板（场景）', '留空则用通用模板。'),
         ('inplace_name_movie', '原地命名模板（电影）', '留空则用通用模板。'),
         ('inplace_name_jav', '原地命名模板（JAV）', '留空则用通用模板。'),

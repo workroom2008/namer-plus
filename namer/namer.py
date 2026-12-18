@@ -7,7 +7,6 @@ file's metadata (poster, artists, etc.)
 
 import argparse
 import pathlib
-import shutil
 import string
 import sys
 from dataclasses import dataclass
@@ -18,6 +17,7 @@ from typing import List, Optional
 import orjson
 from loguru import logger
 
+from namer.artwork import ensure_artwork
 from namer.command import Command, DuplicateFileError, make_command, move_command_files, move_to_final_location, set_permissions, write_log_file
 from namer.comparison_results import ComparisonResult, ComparisonResults, HashType, LookedUpFileInfo, SceneHash
 from namer.configuration import ImageDownloadType, NamerConfig
@@ -314,29 +314,20 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
             poster = get_named_image(new_metadata.poster_url, 'poster.jpg', video_file, config)
         if new_metadata.background_url and ImageDownloadType.BACKGROUND in download_types:
             background = get_named_image(new_metadata.background_url, 'fanart.jpg', video_file, config)
-        # 任一图下载失败时用另一张补齐，保证 poster/fanart/thumb 三图齐全（对齐 mdcng）。
-        if poster and not background and ImageDownloadType.BACKGROUND in download_types:
-            fanart_file = video_file.parent / 'fanart.jpg'
-            if not fanart_file.exists():
-                shutil.copyfile(poster, fanart_file)
-                set_permissions(fanart_file, config)
-            background = fanart_file
-        if background and not poster and ImageDownloadType.POSTER in download_types:
-            poster_file = video_file.parent / 'poster.jpg'
-            if not poster_file.exists():
-                shutil.copyfile(background, poster_file)
-                set_permissions(poster_file, config)
-            poster = poster_file
-        thumb_url = new_metadata.background_url or new_metadata.poster_url
-        if thumb_url and (ImageDownloadType.BACKGROUND in download_types or ImageDownloadType.POSTER in download_types):
-            thumb_file = video_file.parent / 'thumb.jpg'
-            # thumb 与 fanart/poster 同源时直接复制已下载文件，避免重复下载同一张图。
-            same_source = background if thumb_url == new_metadata.background_url else poster
-            if same_source and same_source.exists() and not thumb_file.exists():
-                shutil.copyfile(same_source, thumb_file)
-                set_permissions(thumb_file, config)
-            elif not thumb_file.exists():
-                get_named_image(thumb_url, 'thumb.jpg', video_file, config)
+        # 三图方向规范化：poster 竖版、fanart 横版背景、thumb 横版缩略且互不相同。
+        # TPDB background 可能返回竖图、任一图也可能下载失败，统一按方向裁剪兜底，
+        # 绝不把竖图原样复制成 fanart/thumb。
+        poster, background, thumb = ensure_artwork(
+            video_file,
+            poster,
+            background,
+            want_poster=ImageDownloadType.POSTER in download_types,
+            want_fanart=ImageDownloadType.BACKGROUND in download_types,
+            want_thumb=bool({ImageDownloadType.POSTER, ImageDownloadType.BACKGROUND} & set(download_types)),
+        )
+        for artwork in (poster, background, thumb):
+            if artwork:
+                set_permissions(artwork, config)
 
     # 演员图仅 download_performer_images 开启时下载（且图片总开关 enabled_poster 开启）。
     if config.enabled_poster and getattr(config, 'download_performer_images', False):

@@ -77,7 +77,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             output = write_movie_xml_file(result.looked_up, config)
             root = parseString(output.encode('UTF-8'))
 
-            self.assertEqual(_text(root, 'title'), 'EvilAngel.22.01.03 Carmela Clutch: Fabulous Anal 3-Way!')
+            self.assertEqual(_text(root, 'title'), 'Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'originaltitle'), 'Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'sorttitle'), 'Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'tagline'), '发行日期: 2022-01-03')
@@ -110,7 +110,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 self.assertIn(expected, tags)
             self.assertEqual(len(tags), len(set(tags)))
 
-            self.assertEqual(_text(root, 'num'), 'EvilAngel.22.01.03')
+            self.assertEqual(_text(root, 'num'), 'Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!')
             self.assertEqual(_text(root, 'premiered'), '2022-01-03')
             self.assertEqual(_text(root, 'releasedate'), '2022-01-03')
             self.assertEqual(_text(root, 'release'), '2022-01-03')
@@ -155,7 +155,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         info.tags = ['Drama']
         output = write_movie_xml_file(info, config)
         root = parseString(output.encode('UTF-8'))
-        self.assertEqual(_text(root, 'title'), 'DorcelClub.23.07.24 中文标题')
+        self.assertEqual(_text(root, 'title'), 'DorcelClub - 2023-07-24 - 中文标题')
         self.assertEqual(_text(root, 'originaltitle'), 'Original Title')
         self.assertEqual(_text(root, 'sorttitle'), 'Original Title')
         self.assertEqual(_text(root, 'plot'), '中文简介')

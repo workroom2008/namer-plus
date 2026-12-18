@@ -1,6 +1,6 @@
 [project]
 name = "namer"
-version = "2.0.0"
+version = "2.0.1"
 description = "namer-plus：汉化整理刮削一体化，基于 ThePornDatabase/namer"
 readme = "readme.rst"
 authors = [

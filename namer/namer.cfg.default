@@ -4,7 +4,7 @@ porndb_token=<redacted>
 # 文件名解析模板，不懂正则不要改
 name_parser = {_site}{_sep}{_optional_date}{_ts}{_name}{_dot}{_ext}
 # 原地整理命名模板。可用变量：{number}=站点.YY.MM.DD、{site}、{full_site}、{date}、{short_date}、{name}、{performers}、{resolution}、{ext} 等
-inplace_name = {number}.{ext}
+inplace_name = {tpdb_name}.{ext}
 inplace_name_scene =
 inplace_name_movie =
 inplace_name_jav =
@@ -36,7 +36,7 @@ convert_container_to =
 # 字幕跟随：同名字幕随视频一起整理改名
 subtitle_follow = True
 subtitle_extensions = srt, ass, ssa, vtt, sub
-# 重复处置：skip=已整理已有同名则跳过并进失败列表，不覆盖不删除
+# 重复处置：skip=dest 已有同名则跳过并进失败列表，不覆盖不删除
 duplicate_policy = skip
 
 [Phash]
@@ -89,16 +89,16 @@ del_other_files = False
 extra_sleep_time = 30
 queue_limit = 0
 queue_sleep_time = 5
-# 整理后相对 dest_dir 的路径，默认文件夹/文件同名 站点.YY.MM.DD
-new_relative_path_name = {number}/{number}.{ext}
+# 整理后相对 dest_dir 的路径，默认 TPDB 原样「站点 - 日期 - 标题」文件夹/文件同名
+new_relative_path_name = {tpdb_name}/{tpdb_name}.{ext}
 new_relative_path_name_scene =
 new_relative_path_name_movie =
 new_relative_path_name_jav =
 watch_dir = /data/watch
 work_dir = /data/work
 failed_dir = /data/failed
-# 整理完成目录，compose 默认把宿主机 已整理 挂到 /dest
-dest_dir = /dest
+# 整理完成目录，与 watch/work/failed 同在 namer 目录下（容器内 /data/dest）
+dest_dir = /data/dest
 retry_time =
 web = True
 port = 6980

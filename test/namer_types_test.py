@@ -42,8 +42,8 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         """
         config = NamerConfig()
         self.assertEqual(config.del_other_files, False)
-        self.assertEqual(config.inplace_name, '{number}.{ext}')
-        self.assertEqual(config.new_relative_path_name, '{number}/{number}.{ext}')
+        self.assertEqual(config.inplace_name, '{tpdb_name}.{ext}')
+        self.assertEqual(config.new_relative_path_name, '{tpdb_name}/{tpdb_name}.{ext}')
         self.assertEqual(config.write_nfo, True)
         self.assertEqual(config.enabled_poster, True)
         self.assertEqual(config.download_type, ['poster', 'background'])
@@ -73,18 +73,36 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         info = LookedUpFileInfo()
         info.site = 'Dorcel Club'
         info.date = '2023-07-24'
+        info.name = 'Scene Title'
+        info.original_name = 'Scene Title'
         info.original_parsed_filename.extension = 'mp4'
         self.assertEqual(info.short_date, '23.07.24')
         self.assertEqual(info.number, 'DorcelClub.23.07.24')
-        self.assertEqual(info.new_file_name(config.inplace_name, config), 'DorcelClub.23.07.24.mp4')
-        self.assertEqual(info.new_file_name(config.new_relative_path_name, config), 'DorcelClub.23.07.24/DorcelClub.23.07.24.mp4')
+        self.assertEqual(info.display_date, '2023-07-24')
+        self.assertEqual(info.tpdb_name, 'Dorcel Club - 2023-07-24 - Scene Title')
+        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club - 2023-07-24 - Scene Title.mp4')
+        self.assertEqual(info.new_file_name(config.new_relative_path_name, config), 'Dorcel Club - 2023-07-24 - Scene Title/Dorcel Club - 2023-07-24 - Scene Title.mp4')
         self.assertEqual(info.as_dict(config)['number'], 'DorcelClub.23.07.24')
         self.assertEqual(info.as_dict(config)['short_date'], '23.07.24')
+        self.assertEqual(info.as_dict(config)['tpdb_name'], 'Dorcel Club - 2023-07-24 - Scene Title')
 
+        # 电影只有年份（TPDB 日期为 YYYY-01-01）时只写年份，不补假日期。
+        from namer.comparison_results import SceneType
+        info.type = SceneType.MOVIE
+        info.date = '2023-01-01'
+        info.name = 'My Sex Chronicles'
+        info.original_name = 'My Sex Chronicles'
+        self.assertEqual(info.display_date, '2023')
+        self.assertEqual(info.tpdb_name, 'Dorcel Club - 2023 - My Sex Chronicles')
+        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club - 2023 - My Sex Chronicles.mp4')
+
+        info.type = SceneType.SCENE
         info.date = None
+        info.name = None
+        info.original_name = None
         self.assertIsNone(info.short_date)
         self.assertEqual(info.number, 'DorcelClub')
-        self.assertEqual(info.new_file_name(config.inplace_name, config), 'DorcelClub.mp4')
+        self.assertEqual(info.new_file_name(config.inplace_name, config), 'Dorcel Club.mp4')
 
     def test_formatter(self):
         """

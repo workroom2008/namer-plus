@@ -86,11 +86,11 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             output = MP4(output_file)
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
 
-            output_file2 = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03(1).mp4'
+            output_file2 = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!(1).mp4'
             output2 = MP4(output_file2)
             self.assertEqual(output2.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
@@ -116,7 +116,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher, 120)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             self.assertEqual(MP4(output_file).get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
             results = FFMpeg().ffprobe(output_file)
             self.assertIsNotNone(results)
@@ -126,7 +126,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
                 if stream:
                     self.assertEqual(stream.height, 720)
                     self.assertEqual(stream.codec_name, 'hevc')
-            output_file2 = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03(1).mp4'
+            output_file2 = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!(1).mp4'
             self.assertFalse(output_file2.exists())
 
     def test_event_listener_success(self):
@@ -143,7 +143,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             output = MP4(output_file)
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
@@ -164,7 +164,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mkv'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mkv'
             self.assertTrue(output_file.exists())
 
     def test_handler_deeply_nested_success_no_dirname(self):
@@ -185,10 +185,10 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             validate_mp4_tags(self, output_file)
             self.assertTrue((output_file.parent / (output_file.stem + '_namer.json.gz')).exists())
-            output_file2 = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03(1).mp4'
+            output_file2 = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!(1).mp4'
             validate_mp4_tags(self, output_file2)
             validate_permissions(self, output_file2, 664)
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
@@ -243,7 +243,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
             watcher.stop()
-            output_file = config.dest_dir / 'GammaEnterprises' / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'GammaEnterprises' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             validate_mp4_tags(self, output_file)
             validate_permissions(self, output_file, 600)
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
@@ -269,7 +269,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
             watcher.stop()
-            output_file = config.dest_dir / 'DorcelClub.21.12.23' / 'DorcelClub.21.12.23.mp4'
+            output_file = config.dest_dir / 'Dorcel Club - 2021-12-23 - Peeping Tom' / 'Dorcel Club - 2021-12-23 - Peeping Tom.mp4'
             validate_permissions(self, output_file, 600)
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
             self.assertEqual(len(list(config.watch_dir.iterdir())), 0)
@@ -376,7 +376,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             ]
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
             validate_mp4_tags(self, output_file)
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
             self.assertEqual(len(list(config.watch_dir.iterdir())), 0)
@@ -468,15 +468,15 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             wait_until_processed(watcher)
             self.assertFalse(targets[0].get_file().exists())
             self.assertEqual(len(list(config.work_dir.iterdir())), 0)
-            output_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.mp4'
-            nfo_file = config.dest_dir / 'EvilAngel.22.01.03' / 'EvilAngel.22.01.03.nfo'
+            output_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.mp4'
+            nfo_file = config.dest_dir / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!' / 'Evil Angel - 2022-01-03 - Carmela Clutch Fabulous Anal 3-Way!.nfo'
             output = MP4(output_file)
             self.assertEqual(output.get('\xa9nam'), ['Carmela Clutch: Fabulous Anal 3-Way!'])
             self.assertEqual(len(list(config.failed_dir.iterdir())), 0)
             self.assertEqual(len(list(config.watch_dir.iterdir())), 0)
             self.assertTrue(nfo_file.exists() and nfo_file.is_file() and nfo_file.stat().st_size != 0)
             nfo_text = nfo_file.read_text(encoding='UTF-8')
-            self.assertIn('<num>EvilAngel.22.01.03</num>', nfo_text)
+            self.assertIn('<num>Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!</num>', nfo_text)
             self.assertIn('<poster>poster.jpg</poster>', nfo_text)
             self.assertIn('<fanart>fanart.jpg</fanart>', nfo_text)
             self.assertIn('<thumb>thumb.jpg</thumb>', nfo_text)

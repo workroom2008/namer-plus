@@ -216,6 +216,27 @@ class LookedUpFileInfo:
         return None
 
     @property
+    def display_date(self) -> Optional[str]:
+        """TPDB 日期原样展示：完整日期 YYYY-MM-DD；电影只有年份（日期为 YYYY-01-01）时只写 YYYY，不补假日期。"""
+        if not self.date:
+            return None
+        date = str(self.date).strip()
+        matched = re.match(r'^(\d{4})[-/.](\d{2})[-/.](\d{2})', date)
+        if matched:
+            if self.type == SceneType.MOVIE and matched.group(2) == '01' and matched.group(3) == '01':
+                return matched.group(1)
+            return f'{matched.group(1)}-{matched.group(2)}-{matched.group(3)}'
+        matched = re.match(r'^(\d{4})$', date)
+        return matched.group(1) if matched else date
+
+    @property
+    def tpdb_name(self) -> Optional[str]:
+        """ThePornDB 原样命名：站点 - 日期 - 标题，字段全取 TPDB 原值。"""
+        parts = [self.site, self.display_date, self.original_name or self.name]
+        joined = ' - '.join(str(part).strip() for part in parts if part and str(part).strip())
+        return joined or None
+
+    @property
     def number(self) -> Optional[str]:
         """mdcng 式编号：站点去空格 + '.' + 短日期，如 DorcelClub.23.07.24；无日期时只有站点。"""
         site = self.site.replace(' ', '') if self.site else None
@@ -244,7 +265,7 @@ class LookedUpFileInfo:
             self.type = SceneType.MOVIE
         elif self.original_query and '/jav' in self.original_query:
             self.type = SceneType.JAV
-        else:
+        elif self.type is None:
             self.type = SceneType.SCENE
 
         return {
@@ -252,6 +273,9 @@ class LookedUpFileInfo:
             'date': self.date,
             'short_date': self.short_date,
             'number': self.number,
+            'display_date': self.display_date,
+            'tpdb_name': self.tpdb_name,
+            'title': self.original_name or self.name,
             'year': self.date[0:4] if self.date else None,
             'description': self.description,
             'name': self.name,

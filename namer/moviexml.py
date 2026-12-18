@@ -3,7 +3,7 @@ Reads movie.xml (your.movie.name.nfo) of Emby/Jellyfin format in to a LookedUpFi
 allowing the metadata to be written in to video files (currently only mp4's),
 or used in renaming the video file.
 
-写入的 nfo 对齐 mdcng 产出样例（如 DorcelClub.23.07.24）：title 为「编号 + 标题」，
+写入的 nfo 对齐 mdcng 产出样例（如 DorcelClub.23.07.24）：title 为 TPDB 原样命名「站点 - 日期 - 标题」，
 originaltitle/sorttitle 为原标题，outline/plot 为（译后）简介，originalplot 为英文原文，
 poster/thumb/fanart 指向同目录固定名图片，tag 与 genre 双写。
 """
@@ -172,10 +172,10 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
     root: Element = doc.createElement('movie')
     doc.appendChild(root)
 
-    number = info.number
+    number = info.tpdb_name or info.number
     original_title = info.original_name or info.name
-    # title = 编号 + 译后（或原）标题；originaltitle/sorttitle 用原标题。
-    title = ' '.join(part for part in [number, info.name] if part) or None
+    # title = 站点 - 日期 - 译后（或原）标题，与文件名同构；originaltitle/sorttitle 用原标题，num 用 TPDB 原样命名。
+    title = ' - '.join(str(part).strip() for part in [info.site, info.display_date, info.name] if part and str(part).strip()) or number
     add_sub_element(doc, root, 'title', title)
     add_sub_element(doc, root, 'originaltitle', original_title)
     add_sub_element(doc, root, 'sorttitle', original_title)
