@@ -4,6 +4,7 @@ A wrapper allowing shutdown of a Flask server.
 
 import datetime
 import logging
+import time
 import mimetypes
 from queue import Queue
 from threading import Thread
@@ -65,7 +66,15 @@ class GenericWebServer:
     def __make_server(self):
         self.__app.wsgi_app = ProxyFix(self.__app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
         self.__compress.init_app(self.__app)
-        self.__server = create_server(self.__app, host=self.__host, port=self.__port, clear_untrusted_proxy_headers=True)
+        # 上一实例刚关闭时端口可能未释放，短暂重试避免 Address already in use。
+        for attempt in range(50):
+            try:
+                self.__server = create_server(self.__app, host=self.__host, port=self.__port, clear_untrusted_proxy_headers=True)
+                break
+            except OSError:
+                if attempt == 49:
+                    raise
+                time.sleep(0.2)
         self.__thread = Thread(target=self.__run, daemon=True)
 
     def __register_blueprints(self):
