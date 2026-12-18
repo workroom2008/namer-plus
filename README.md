@@ -5,7 +5,7 @@
 ## 功能
 
 - **全汉化**：Web 界面、设置项、配置注释、关键日志中文；设置页可编辑保存，敏感项掩码。
-- **mdcng 式产出**：文件夹/文件同名 ThePornDB 原样命名 `站点 - 日期 - 标题`（完整日期 `YYYY-MM-DD`，电影只有年份时只写 `YYYY`，不补假日期），同目录 `同名.nfo` 全字段（标题/中文剧情（只保留译文，不写源简介 originalplot）/演员/片商/系列/发行/标签/发行日期/时长/封面/官网/num）+ `poster.jpg`（竖版海报）、`fanart.jpg`（横版背景）、`thumb.jpg`（横版缩略），双图取图：poster 用 TPDB background 竖版海报，fanart/thumb 用 background_back 大图裁横版，画面源不同；缺 background_back 时回退单图按方向裁剪兜底，三图方向正确且文件互不相同。
+- **mdcng 式产出**：文件夹/文件同名 ThePornDB 原样命名 `站点 - 日期 - 标题`（完整日期 `YYYY-MM-DD`，电影只有年份时只写 `YYYY`，不补假日期），同目录 `同名.nfo` 全字段（标题/中文剧情（只保留译文，不写源简介 originalplot）/演员/片商/系列/发行/标签/发行日期/时长/封面/官网/num）+ `poster.jpg`（竖版海报）、`fanart.jpg`（横版背景）、`thumb.jpg`（横版缩略），双图取图且不裁切：poster 原样保存 TPDB background 竖版海报，fanart/thumb 原样保存 background_back 大图，画面源不同；缺 background_back 时回退 background 原图。只转 JPEG，不缩放不裁边。
 - **字幕跟随**：同名字幕随视频一起整理改名（可关）。
 - **重复处置**：dest 已有同名则跳过并进失败列表，不覆盖不删除。
 - **翻译**：OpenAI 兼容接口可配任意第三方（Base URL / API Key / 模型下拉自动读取 / 刷新列表 / 测试连接），翻译模式下拉（不翻译/只标题/只简介/标题和简介，默认只译简介），引擎可选 OpenAI 兼容或谷歌免费；失败回退英文，不阻塞整理，结果缓存。

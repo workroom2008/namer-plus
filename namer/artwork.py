@@ -1,9 +1,8 @@
-"""三图方向规范化：poster 竖版、fanart 横版背景、thumb 横版缩略。
+"""三图原样保存：poster=TPDB background 原图，fanart/thumb=background_back 原图。
 
-TPDB 的 background 在电影类条目上可能返回竖版大图，poster 与 background
-也可能同源。无论源图方向如何，落盘前都按目标比例居中裁剪，保证：
-poster 为 2:3 竖版，fanart 为 3:2 横版，thumb 为 16:9 横版，
-且三张文件互不相同（裁剪比例/焦点/尺寸不同）。
+用户明确要求不裁切、不缩放：竖版海报原图本身即 Emby 标准图。
+只做格式转换（统一转 JPEG，不改尺寸与比例）。缺 background_back 时
+fanart/thumb 回退 background 原图。
 """
 
 from pathlib import Path
@@ -11,11 +10,6 @@ from typing import Optional, Tuple
 
 from loguru import logger
 from PIL import Image
-
-# (目标宽高比, 最大尺寸, 裁剪焦点 y 比例)
-POSTER_SPEC = (2 / 3, (1000, 1500), 0.5)
-FANART_SPEC = (3 / 2, (1500, 1000), 0.5)
-THUMB_SPEC = (16 / 9, (800, 450), 0.35)
 
 
 def _load_rgb(path: Optional[Path]) -> Optional[Image.Image]:
@@ -35,27 +29,10 @@ def _load_rgb(path: Optional[Path]) -> Optional[Image.Image]:
         return None
 
 
-def crop_to_ratio(img: Image.Image, ratio: float, focus_y: float = 0.5) -> Image.Image:
-    """按目标宽高比裁剪；横图裁宽、竖图裁高，focus_y 控制竖向焦点。"""
-    width, height = img.size
-    current = width / height if height else ratio
-    if abs(current - ratio) < 0.01:
-        return img.copy()
-    if current > ratio:
-        new_width = max(1, int(height * ratio))
-        left = (width - new_width) // 2
-        return img.crop((left, 0, left + new_width, height))
-    new_height = max(1, int(width / ratio))
-    top = int((height - new_height) * min(max(focus_y, 0.0), 1.0))
-    return img.crop((0, top, width, top + new_height))
-
-
-def _save(img: Image.Image, dest: Path, spec) -> Path:
-    ratio, max_size, focus_y = spec
-    out = crop_to_ratio(img, ratio, focus_y)
-    out.thumbnail(max_size, Image.LANCZOS)
+def _save_original(img: Image.Image, dest: Path) -> Path:
+    """原样保存：不裁切、不缩放，只转 JPEG。"""
     dest.parent.mkdir(parents=True, exist_ok=True)
-    out.save(dest, 'JPEG', quality=90)
+    img.save(dest, 'JPEG', quality=92)
     return dest
 
 
@@ -68,10 +45,10 @@ def ensure_artwork(
     want_fanart: bool = True,
     want_thumb: bool = True,
 ) -> Tuple[Optional[Path], Optional[Path], Optional[Path]]:
-    """把已下载的 poster/background 规范化为方向正确的三图。
+    """poster 用 background 原图，fanart/thumb 用 background_back 原图，全部不裁切。
 
-    源图先全部读入内存再写回，避免 poster/fanart 同源或互相覆盖时串图。
-    任一源缺失时用另一张按目标方向裁剪兜底，绝不原样复制竖图充当横图。
+    源图先读入内存再写回，避免同源文件互相覆盖。缺 back 时 fanart/thumb
+    回退 background 原图；缺 background 时 poster 回退 back 原图。
     """
     poster_img = _load_rgb(poster)
     background_img = _load_rgb(background)
@@ -82,18 +59,16 @@ def ensure_artwork(
     directory = video_file.parent
     poster_out = background_out = thumb_out = None
     try:
-        # 双图：poster 用 background（竖版海报），fanart/thumb 优先 background_back 大图，
-        # 与 poster 不同画面；缺 back 时回退 background/poster 单图裁剪。
         if want_poster:
             source = poster_img or background_img or back_img
-            poster_out = _save(source, directory / 'poster.jpg', POSTER_SPEC)
+            poster_out = _save_original(source, directory / 'poster.jpg')
         if want_fanart:
             source = back_img or background_img or poster_img
-            background_out = _save(source, directory / 'fanart.jpg', FANART_SPEC)
+            background_out = _save_original(source, directory / 'fanart.jpg')
         if want_thumb:
             source = back_img or background_img or poster_img
-            thumb_out = _save(source, directory / 'thumb.jpg', THUMB_SPEC)
+            thumb_out = _save_original(source, directory / 'thumb.jpg')
     except Exception as error:  # noqa: BLE001 - 图片处理失败不阻塞整理
-        logger.error('三图规范化失败 {}：{}', video_file, error)
+        logger.error('三图保存失败 {}：{}', video_file, error)
         return poster, background, thumb_out
     return poster_out, background_out, thumb_out
