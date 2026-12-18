@@ -4,8 +4,8 @@ allowing the metadata to be written in to video files (currently only mp4's),
 or used in renaming the video file.
 
 写入的 nfo 对齐 mdcng 产出样例（如 DorcelClub.23.07.24）：title 为 TPDB 原样命名「站点 - 日期 - 标题」，
-originaltitle/sorttitle 为原标题，outline/plot 为（译后）简介，originalplot 为英文原文，
-poster/thumb/fanart 指向同目录固定名图片，tag 与 genre 双写。
+originaltitle/sorttitle 为原标题，plot 只保留翻译后的简介全文（不写源简介 originalplot），outline 只写首句概要（与 plot 相同时省略），
+poster/thumb/fanart 指向同目录固定名图片；演员只进 actor/set，tag 只写 TPDB 标签，genre 只写系列/片商/发行/分辨率，不再整表双写。
 """
 
 import re
@@ -163,6 +163,20 @@ def _runtime_minutes(duration: Optional[int]) -> Optional[str]:
     return str(minutes) if minutes > 0 else None
 
 
+def _outline_summary(description: Optional[str]) -> Optional[str]:
+    """outline 只写简短概要：取首句、上限约 80 字；与 plot 全文相同时省略，避免重复。"""
+    if not description:
+        return None
+    text = ' '.join(str(description).split())
+    if len(text) <= 80:
+        return None
+    matched = re.match(r'^(.{10,}?[。！？.!?])', text)
+    summary = matched.group(1).strip() if matched else text[:80].rstrip() + '…'
+    if len(summary) > 80:
+        summary = summary[:80].rstrip() + '…'
+    return summary if summary and summary != text else None
+
+
 def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: Optional[Path] = None, poster: Optional[Path] = None, background: Optional[Path] = None, phash: Optional[PerceptualHash] = None) -> str:
     """
     Parse porndb info and create an Emby/Jellyfin xml file from the data.
@@ -202,10 +216,9 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
     add_sub_element(doc, root, 'label', maker)
 
     add_sub_element(doc, root, 'year', info.date[:4] if info.date else None)
-    # outline/plot = 译后简介，originalplot = 英文原文。
-    add_sub_element(doc, root, 'outline', info.description)
+    # plot 只保留译后简介全文，不写源简介；outline = 首句概要（与 plot 相同时省略）。
+    add_sub_element(doc, root, 'outline', _outline_summary(info.description))
     add_sub_element(doc, root, 'plot', info.description)
-    add_sub_element(doc, root, 'originalplot', info.original_description or info.description)
     add_sub_element(doc, root, 'runtime', _runtime_minutes(info.duration))
 
     # 图片指向同目录固定名；未下载（enabled_poster 关）时保留远程 URL 以免指向不存在的文件。
@@ -232,25 +245,26 @@ def write_movie_xml_file(info: LookedUpFileInfo, config: NamerConfig, trailer: O
             add_sub_element(doc, actor, 'image', performer.image.name)
             add_sub_element(doc, actor, 'thumb', performer.image.name)
 
-    # tag 与 genre 双写：原始标签 + 演员 + 分辨率 + 系列:/片商:/发行: 前缀项，去重保序。
-    combined: List[str] = []
-    candidates = list(info.tags) + performer_names
-    resolution_label = _resolution_label(info.resolution)
-    if resolution_label:
-        candidates.append(resolution_label)
-    if info.site:
-        candidates.append(f'系列:{info.site}')
-    if maker:
-        candidates.append(f'片商:{maker}')
-        candidates.append(f'发行:{maker}')
-    for candidate in candidates:
+    # 重复收敛（与 mdcng 的差异）：演员只进 actor/set；tag 只写 TPDB 原始标签；
+    # genre 只写类型类（系列/片商/发行/分辨率），不再 tag 与 genre 整表双写。
+    tag_list: List[str] = []
+    for candidate in info.tags:
         candidate = str(candidate).strip() if candidate else ''
-        if candidate and candidate not in combined:
-            combined.append(candidate)
+        if candidate and candidate not in tag_list:
+            tag_list.append(candidate)
+    add_all_sub_element(doc, root, 'tag', tag_list)
 
-    add_all_sub_element(doc, root, 'tag', combined)
     if config.enable_metadataapi_genres:
-        add_all_sub_element(doc, root, 'genre', combined)
+        genre_list: List[str] = []
+        if info.site:
+            genre_list.append(f'系列:{info.site}')
+        if maker:
+            genre_list.append(f'片商:{maker}')
+            genre_list.append(f'发行:{maker}')
+        resolution_label = _resolution_label(info.resolution)
+        if resolution_label:
+            genre_list.append(resolution_label)
+        add_all_sub_element(doc, root, 'genre', genre_list)
     else:
         add_sub_element(doc, root, 'genre', config.default_genre)
 

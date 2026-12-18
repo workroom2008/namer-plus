@@ -78,7 +78,7 @@ jobs:
           cat > /tmp/notes.md <<'EOF'
           ## namer-plus
 
-          修复三图与命名：poster 竖版海报、fanart 横版背景、thumb 横版缩略且互不相同（缺图按方向裁剪兜底）；命名改 ThePornDB 原样「站点 - 日期 - 标题」，只有年份不补假日期。含全中文界面、设置可编辑、nfo 全字段、字幕跟随、重复跳过、OpenAI 兼容翻译可配第三方。
+          修复三图、命名与 nfo 重复：plot 全文、outline 首句概要、tag/genre 不再整表双写；poster 竖版海报、fanart 横版背景、thumb 横版缩略且互不相同（缺图按方向裁剪兜底）；命名改 ThePornDB 原样「站点 - 日期 - 标题」，只有年份不补假日期。含全中文界面、设置可编辑、nfo 全字段、字幕跟随、重复跳过、OpenAI 兼容翻译可配第三方。
 
           镜像：`ghcr.io/workroom2008/namer-plus:latest`（只留 latest，更新拉 latest 即可）
           EOF

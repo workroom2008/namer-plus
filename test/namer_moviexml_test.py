@@ -1,7 +1,7 @@
 """
 Reads movie.xml of Emby/Jellyfin format in to a LookedUpFileInfo, allowing the metadata to be written in to video
 files, or used in renaming the video file (currently only mp4s).
-写入的 nfo 对齐 mdcng 样例：编号标题、原标题、译后简介/英文 originalplot、固定名图片、tag/genre 双写。
+写入的 nfo：TPDB 命名标题、原标题、译后简介（只保留译文）、固定名图片、tag/genre 不整表双写。
 """
 
 import tempfile
@@ -65,7 +65,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
 
     def test_writing_xml_metadata_mdcng_fields(self):
         """
-        nfo 全字段对齐 mdcng：编号标题、NC-17、set/series、片商、固定名图片、tag/genre 双写。
+        nfo 全字段：TPDB 命名标题、NC-17、set/series、片商、固定名图片、tag/genre 收敛去重。
         """
         with environment() as (_path, fake_tpdb, config):
             self.assertTrue(config.enable_metadataapi_genres)
@@ -88,9 +88,11 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             for field in ('studio', 'maker', 'publisher', 'label'):
                 self.assertEqual(_text(root, field), 'Gamma Enterprises', field)
             self.assertEqual(_text(root, 'year'), '2022')
-            self.assertIn('Cute brunette Carmela Clutch', _text(root, 'outline'))
-            self.assertEqual(_text(root, 'plot'), _text(root, 'outline'))
-            self.assertEqual(_text(root, 'originalplot'), _text(root, 'plot'))
+            self.assertIn('Cute brunette Carmela Clutch', _text(root, 'plot'))
+            # outline 只写首句概要，不与 plot 全文重复；不写源简介 originalplot。
+            self.assertNotEqual(_text(root, 'outline'), _text(root, 'plot'))
+            self.assertLessEqual(len(_text(root, 'outline')), 81)
+            self.assertIsNone(_text(root, 'originalplot'))
             # duration 2302 秒 -> 38 分钟
             self.assertEqual(_text(root, 'runtime'), '38')
             self.assertEqual(_texts(root, 'poster'), ['poster.jpg', 'poster.jpg'])
@@ -105,9 +107,12 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
 
             tags = _texts(root, 'tag')
             genres = _texts(root, 'genre')
-            self.assertEqual(tags, genres)
-            for expected in ('Anal', 'Threesome', 'Carmela Clutch', 'Mark Wood', '4K', '系列:Evil Angel', '片商:Gamma Enterprises', '发行:Gamma Enterprises'):
+            # tag 只写 TPDB 标签，genre 只写类型类，演员只进 actor/set，不整表双写。
+            for expected in ('Anal', 'Threesome'):
                 self.assertIn(expected, tags)
+            for unexpected in ('Carmela Clutch', 'Mark Wood', '4K', '系列:Evil Angel'):
+                self.assertNotIn(unexpected, tags)
+            self.assertEqual(genres, ['系列:Evil Angel', '片商:Gamma Enterprises', '发行:Gamma Enterprises', '4K'])
             self.assertEqual(len(tags), len(set(tags)))
 
             self.assertEqual(_text(root, 'num'), 'Evil Angel - 2022-01-03 - Carmela Clutch: Fabulous Anal 3-Way!')
@@ -127,7 +132,7 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             self.assertNotIn('<fileinfo/>', output)
 
     def test_writing_xml_metadata_genre_flag_off(self):
-        """enable_metadataapi_genres 关闭时 genre 只写默认类型，tag 仍双写内容。"""
+        """enable_metadataapi_genres 关闭时 genre 只写默认类型，tag 只写 TPDB 标签。"""
         with environment() as (_path, _fake_tpdb, config):
             config.enable_metadataapi_genres = False
             name = parse_file_name('EvilAngel.22.01.03.Carmela.Clutch.Fabulous.Anal.3-Way.XXX.mp4', config)
@@ -136,10 +141,10 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
             root = parseString(output.encode('UTF-8'))
             self.assertEqual(_texts(root, 'genre'), ['Adult'])
             self.assertIn('Anal', _texts(root, 'tag'))
-            self.assertIn('系列:Evil Angel', _texts(root, 'tag'))
+            self.assertNotIn('系列:Evil Angel', _texts(root, 'tag'))
 
     def test_writing_xml_metadata_translated_and_empty_trailer(self):
-        """译后标题/简介进 title/plot，原文进 originaltitle/originalplot；trailer 可为空标签。"""
+        """译后标题/简介进 title/plot，只保留译文不写 originalplot；短简介省略 outline；trailer 可为空标签。"""
         config = utils.sample_config()
         config.translate_mode = 'none'
         info = LookedUpFileInfo()
@@ -159,11 +164,12 @@ class UnitTestAsTheDefaultExecution(unittest.TestCase):
         self.assertEqual(_text(root, 'originaltitle'), 'Original Title')
         self.assertEqual(_text(root, 'sorttitle'), 'Original Title')
         self.assertEqual(_text(root, 'plot'), '中文简介')
-        self.assertEqual(_text(root, 'outline'), '中文简介')
-        self.assertEqual(_text(root, 'originalplot'), 'English plot')
+        self.assertIsNone(_text(root, 'outline'))
+        self.assertIsNone(_text(root, 'originalplot'))
         # duration 38 已是分钟，不再换算
         self.assertEqual(_text(root, 'runtime'), '38')
-        self.assertIn('1080p', _texts(root, 'tag'))
+        self.assertEqual(_texts(root, 'tag'), ['Drama'])
+        self.assertIn('1080p', _texts(root, 'genre'))
         self.assertIn('<trailer/>', output)
         # 无图片/来源时不写空标签
         self.assertNotIn('<poster', output)
