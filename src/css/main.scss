@@ -1,0 +1,72 @@
+@import '~bootstrap/scss/bootstrap';
+@import '~bootstrap-icons/font/bootstrap-icons.css';
+@import '~datatables.net-bs5/css/dataTables.bootstrap5.css';
+@import '~datatables.net-colreorder-bs5/css/colReorder.bootstrap5.css';
+@import '~datatables.net-buttons-bs5/css/buttons.bootstrap5.css';
+
+$gender-colours: (
+  'default': $gray-600,
+  'male': $blue-400,
+  'female': $pink-400,
+  'trans': $purple-400,
+);
+
+@each $name, $value in $gender-colours {
+  .bg-#{$name} {
+    background-color: $value;
+  }
+}
+
+// 设置页：手机端单列不溢出，保存栏吸底
+#settingsForm {
+  .form-control,
+  .form-select {
+    min-width: 0;
+  }
+
+  .input-group > .form-control {
+    flex: 1 1 auto;
+    width: 1%;
+  }
+
+  code {
+    word-break: break-all;
+  }
+
+  .settings-save-bar {
+    padding: 0.75rem 0;
+  }
+
+  .form-label code {
+    font-size: 0.72em;
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 575.98px) {
+  #settingsForm .input-group {
+    flex-wrap: wrap;
+
+    > .form-control {
+      flex: 1 1 100%;
+      width: 100%;
+      border-radius: var(--bs-border-radius) !important;
+      margin-bottom: 0.5rem;
+    }
+
+    > .btn {
+      flex: 1 1 auto;
+      border-radius: var(--bs-border-radius) !important;
+    }
+  }
+}
+
+@media (max-width: 575.98px) {
+  table.dataTable th:nth-child(2),
+  table.dataTable td:nth-child(2),
+  table.dataTable th:nth-child(3),
+  table.dataTable td:nth-child(3) {
+    display: none;
+  }
+}

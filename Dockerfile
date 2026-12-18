@@ -1,0 +1,64 @@
+FROM python:3.14-trixie AS base
+
+ENV PATH="/root/.local/bin:$PATH"
+
+# Install dependencies.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       pipx \
+       ffmpeg \
+       tzdata \
+       curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -Rf /usr/share/doc && rm -Rf /usr/share/man \
+    && apt-get clean
+
+FROM base AS build
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+       build-essential \
+       libffi-dev \
+       libssl-dev \
+       systemd \
+       systemd-sysv \
+       wget \
+       gnupg2 \
+       xvfb \
+       golang \
+       git \
+       chromium \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -Rf /usr/share/doc && rm -Rf /usr/share/man \
+    && apt-get clean
+
+RUN pipx install poetry
+RUN curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+RUN . /root/.bashrc && nvm install 26
+RUN . /root/.bashrc && npm i -g pnpm@latest-12
+
+RUN mkdir /work/
+COPY . /work
+WORKDIR /work
+RUN rm -rf /work/namer/__pycache__/ || true \
+    && rm -rf /work/test/__pycache__/ || true \
+    && poetry install
+RUN . /root/.bashrc && ( Xvfb :99 & cd /work/ && poetry run poe build_all )
+
+FROM base
+COPY --from=build /work/dist/namer-*.tar.gz /
+RUN pipx install /namer-*.tar.gz \
+    && rm /namer-*.tar.gz
+
+ARG BUILD_DATE
+ARG GIT_HASH
+ARG PROJECT_VERSION
+
+ENV PYTHONUNBUFFERED=1
+ENV NAMER_CONFIG=/config/namer.cfg
+ENV BUILD_DATE=$BUILD_DATE
+ENV GIT_HASH=$GIT_HASH
+ENV PROJECT_VERSION=$PROJECT_VERSION
+
+EXPOSE 6980
+HEALTHCHECK --interval=1m --timeout=30s CMD curl -s $(namer url)/api/healthcheck >/dev/null || exit 1
+ENTRYPOINT ["namer", "watchdog"]

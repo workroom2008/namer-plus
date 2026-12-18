@@ -1,0 +1,15 @@
+{% if file['file'] %}
+    {% if config.write_namer_failed_log %}
+        <button type="button" class="btn btn-secondary log" data-bs-toggle="modal" data-bs-target="#logFile" data-file="{{ file['file'] }}" title="查看日志">
+            <i class="bi bi-info-circle"></i>
+        </button>
+    {% endif %}
+    <button type="button" class="btn btn-primary match" data-bs-toggle="modal" data-bs-target="#searchForm" data-file="{{ file['file'] }}" data-query="{{ file['name'] }}" title="搜索">
+        <i class="bi bi-search"></i>
+    </button>
+    {% if config.allow_delete_files %}
+        <button type="button" class="btn btn-danger delete" data-bs-toggle="modal" data-bs-target="#deleteConfirm" data-file="{{ file['file'] }}" title="删除">
+            <i class="bi bi-trash"></i>
+        </button>
+    {% endif %}
+{% endif %}

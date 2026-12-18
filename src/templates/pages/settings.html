@@ -1,0 +1,73 @@
+{% extends "partials/base.html" %}
+{% block title %}设置{% endblock %}
+{% set active_page = "settings" %}
+{% block content %}
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h5 class="card-title mb-0">设置</h5>
+        <span class="text-muted small">保存后立即生效（Web 端口/监听地址需重启）；敏感字段留空表示不修改。</span>
+    </div>
+    <div id="settingsStatus" class="alert d-none" role="alert"></div>
+    <form id="settingsForm" novalidate>
+        {% for group in settings %}
+            <fieldset class="settings-group border rounded p-3 mb-3">
+                <legend class="float-none w-auto px-2 fs-6 fw-bold">{{ group['title'] }}</legend>
+                {% if group['description'] %}
+                    <p class="text-muted small mb-3">{{ group['description'] }}</p>
+                {% endif %}
+                <div class="row g-3">
+                    {% for field in group['fields'] %}
+                        <div class="col-12{% if field['type'] not in ('textarea', 'model') %} col-md-6{% endif %}">
+                            {% if field['type'] == 'bool' %}
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}"{% if field['value'] %} checked{% endif %}>
+                                    <label class="form-check-label" for="setting-{{ field['name'] }}">{{ field['label'] }} <code class="text-muted small">{{ field['name'] }}</code></label>
+                                </div>
+                            {% else %}
+                                <label class="form-label" for="setting-{{ field['name'] }}">{{ field['label'] }} <code class="text-muted small">{{ field['name'] }}</code></label>
+                                {% if field['type'] == 'select' %}
+                                    <select class="form-select" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}">
+                                        {% for option in field['options'] %}
+                                            <option value="{{ option['value'] }}"{% if field['value'] == option['value'] %} selected{% endif %}>{{ option['label'] }}</option>
+                                        {% endfor %}
+                                    </select>
+                                {% elif field['type'] == 'password' %}
+                                    <div class="input-group">
+                                        <input class="form-control" type="password" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" value="" placeholder="{{ field['placeholder'] }}" autocomplete="off">
+                                        <button class="btn btn-outline-secondary toggle-password" type="button" data-target="setting-{{ field['name'] }}" aria-label="显示" title="显示/隐藏">
+                                            <i class="bi bi-eye"></i>
+                                        </button>
+                                    </div>
+                                {% elif field['type'] == 'model' %}
+                                    <div class="input-group">
+                                        <input class="form-control" type="text" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" value="{{ field['value'] }}" list="translateModelList" placeholder="选择或手动输入模型名" autocomplete="off">
+                                        <button class="btn btn-outline-secondary" type="button" id="refreshModels">刷新列表</button>
+                                        <button class="btn btn-outline-primary" type="button" id="testTranslate">测试连接</button>
+                                    </div>
+                                    <datalist id="translateModelList">
+                                        {% if field['value'] %}<option value="{{ field['value'] }}"></option>{% endif %}
+                                    </datalist>
+                                    <div id="translateStatus" class="form-text" aria-live="polite"></div>
+                                {% elif field['type'] == 'textarea' %}
+                                    <textarea class="form-control" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" rows="3">{{ field['value'] }}</textarea>
+                                {% elif field['type'] == 'int' %}
+                                    <input class="form-control" type="number" step="1" inputmode="numeric" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" value="{{ field['value'] }}">
+                                {% elif field['type'] == 'list' %}
+                                    <input class="form-control" type="text" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" value="{{ field['value'] }}" placeholder="逗号分隔">
+                                {% else %}
+                                    <input class="form-control" type="text" id="setting-{{ field['name'] }}" data-field="{{ field['name'] }}" value="{{ field['value'] }}">
+                                {% endif %}
+                            {% endif %}
+                            {% if field['help'] %}
+                                <div class="form-text">{{ field['help'] }}</div>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </fieldset>
+        {% endfor %}
+        <div class="settings-save-bar d-flex flex-wrap align-items-center gap-2">
+            <button type="button" id="saveSettings" class="btn btn-primary">保存设置</button>
+            <span id="saveStatus" class="small" aria-live="polite"></span>
+        </div>
+    </form>
+{% endblock %}

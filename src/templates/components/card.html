@@ -1,0 +1,50 @@
+{% if file['phash_distance'] is not none and file['phash_distance'] <= 8 %}
+    {% set match = (100 - (file['phash_distance'] * 2.5)|float|round(2)) ~ '%' %}
+{% else %}
+    {% set match = file['name_match']|float|round(2) ~ '%' %}
+{% endif %}
+{% set card_width = '11.5rem' %}
+{% set card_img_height = card_width + ' / 2 * 3' %}
+<div class="card h-100" style="width:{{ card_width }}">
+    <div class="position-absolute top-0 start-100 translate-middle-x">
+        <span class="translate-middle-y badge rounded-pill text-bg-secondary">{{ match }}</span>
+        {% if file['phash_distance'] is not none %}
+            {% if file['phash_distance'] <= 2 %}
+                {% set phash_color = 'text-bg-success' %}
+            {% elif file['phash_distance'] <= 8 %}
+                {% set phash_color = 'text-bg-warning' %}
+            {% else %}
+                {% set phash_color = 'text-bg-danger' %}
+            {% endif %}
+            <span class="translate-middle-y badge rounded-pill {{ phash_color }}">PHash 距离：{{ file['phash_distance'] }}</span>
+        {% endif %}
+    </div>
+    <img class="card-img-top object-fit-cover" style="height:calc({{ card_img_height }})" src="{{ file['looked_up']['poster_url'] }}" alt="{{ file['looked_up']['name'] }}" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="{% include 'render/logDetails.html' %}">
+    {% set type_labels = {'scene': '场景', 'scenes': '场景', 'movie': '电影', 'movies': '电影', 'jav': 'JAV'} %}
+    <div class="card-header text-center p-0">{{ type_labels.get(file['looked_up']['type']|lower, file['looked_up']['type']) }}</div>
+    <div class="card-body">
+        <h5 class="card-title">{{ file['looked_up']['name'] }}</h5>
+        <p class="card-text">{{ file['looked_up']['site'] }}</p>
+        {% if file['looked_up']['parent'] %}
+            <p class="card-text">{{ file['looked_up']['parent'] }}</p>
+        {% endif %}
+        {% if file['looked_up']['network'] %}
+            <p class="card-text">{{ file['looked_up']['network'] }}</p>
+        {% endif %}
+        {% if file['looked_up']['duration'] %}
+            <p class="card-text mb-1">
+                <small class="text-muted">{{ file['looked_up']['duration']|seconds_to_format }}</small>
+            </p>
+        {% endif %}
+        <p class="card-text">
+            <small class="text-muted">{{ file['looked_up']['date'] }}</small>
+        </p>
+        {% include 'components/performersBadges.html' %}
+    </div>
+    <div class="card-footer">
+        <a href="https://theporndb.net/{{ file['looked_up']['uuid'] }}" class="btn btn-secondary" target="_blank">查看</a>
+        <button class="btn btn-primary float-end rename" data-bs-dismiss="modal" data-scene-id="{{ file['looked_up']['uuid'] }}" data-file="{{ data['file'] }}">
+            选择
+        </button>
+    </div>
+</div>

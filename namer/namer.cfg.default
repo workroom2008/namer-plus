@@ -1,0 +1,117 @@
+[namer]
+# ThePornDB API Token，注册地址 https://theporndb.net/register
+porndb_token=<redacted>
+# 文件名解析模板，不懂正则不要改
+name_parser = {_site}{_sep}{_optional_date}{_ts}{_name}{_dot}{_ext}
+# 原地整理命名模板。可用变量：{number}=站点.YY.MM.DD、{site}、{full_site}、{date}、{short_date}、{name}、{performers}、{resolution}、{ext} 等
+inplace_name = {number}.{ext}
+inplace_name_scene =
+inplace_name_movie =
+inplace_name_jav =
+prefer_dir_name_if_available = True
+min_file_size = 300
+write_namer_log = False
+write_namer_failed_log = True
+target_extensions = mp4, mkv, avi, mov, flv
+update_permissions_ownership = True
+set_dir_permissions = 775
+set_file_permissions = 664
+set_uid =
+set_gid =
+trailer_location =
+sites_with_no_date_info =
+movie_data_preferred = missax
+vr_studios = 18 VR, Babe VR, Badoink VR, Dorm Room, Kink VR, Real VR, RealJamVR, Sex Like Real, SexBabesVR, SinsVR, SLR Originals, Swallowbay, Virtual Taboo, VirtualRealPorn, VR Bangers, VR Cosplay X, VR Hush, VRConk, VRedging, Wankz VR
+vr_tags = virtual reality, vr porn
+site_abbreviations = {"bex": "BrazzersExxtra", "ps": "PropertySex"}
+max_performer_names = 6
+plex_hack = False
+path_cleanup = False
+database_path = /config/database
+use_database = False
+use_requests_cache = True
+requests_cache_expire_minutes = 10
+override_tpdb_address =
+convert_container_to =
+# 字幕跟随：同名字幕随视频一起整理改名
+subtitle_follow = True
+subtitle_extensions = srt, ass, ssa, vtt, sub
+# 重复处置：skip=已整理已有同名则跳过并进失败列表，不覆盖不删除
+duplicate_policy = skip
+
+[Phash]
+search_phash = True
+send_phash = False
+use_alt_phash_tool = False
+max_ffmpeg_workers =
+use_gpu = False
+
+[metadata]
+# 写 nfo（Emby/Jellyfin 可读，字段对齐 mdcng）
+write_nfo = True
+# mp4 内嵌标签，默认关
+enabled_tagging = False
+# 下载图片 poster/fanart/thumb，默认开
+enabled_poster = True
+download_type = poster, background
+image_format = jpeg
+# 演员头像，默认关
+download_performer_images = False
+# 预告片，默认关
+download_trailer = False
+enable_metadataapi_genres = True
+default_genre = Adult
+language = eng
+mark_collected = False
+use_disambiguation = False
+
+[duplicates]
+preserve_duplicates = True
+max_desired_resolutions = -1
+desired_codec = hevc, h264
+
+[translate]
+# 翻译模式：none=不翻译 title=只标题 plot=只简介 title_plot=标题和简介
+translate_mode = plot
+# 翻译引擎：openai=OpenAI 兼容 API，google=谷歌免费
+translate_engine = openai
+translate_base_url = http://192.168.1.250:8788/v1
+translate_api_key =
+translate_model = glm-5.4
+translate_prompt = 将下面的英文翻译成自然流畅的简体中文，只输出译文，不要解释，不要加引号。保留人名、站点名等专有名词原文。
+translate_timeout = 60
+translate_retries = 2
+translate_cache = True
+
+[watchdog]
+ignored_dir_regex = .*_UNPACK_.*
+del_other_files = False
+extra_sleep_time = 30
+queue_limit = 0
+queue_sleep_time = 5
+# 整理后相对 dest_dir 的路径，默认文件夹/文件同名 站点.YY.MM.DD
+new_relative_path_name = {number}/{number}.{ext}
+new_relative_path_name_scene =
+new_relative_path_name_movie =
+new_relative_path_name_jav =
+watch_dir = /data/watch
+work_dir = /data/work
+failed_dir = /data/failed
+# 整理完成目录，compose 默认把宿主机 已整理 挂到 /dest
+dest_dir = /dest
+retry_time =
+web = True
+port = 6980
+host = 0.0.0.0
+web_root =
+allow_delete_files = False
+add_columns_from_log = False
+add_complete_column = False
+debug = False
+console_format = <green>{time:YYYY-MM-DD HH:mm:ss}</green> | <level>{level.icon} {level: <8}</level> | {message}
+manual_mode = False
+diagnose_errors = False
+
+[webhook]
+webhook_enabled = False
+webhook_url =

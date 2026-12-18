@@ -1,0 +1,24 @@
+services:
+  namer-plus:
+    container_name: namer
+    image: ghcr.io/workroom2008/namer-plus:latest
+    ports:
+      - "6980:6980"
+    environment:
+      - PUID=1000
+      - PGID=1001
+      - TZ=Asia/Shanghai
+      - NAMER_CONFIG=/config/namer.cfg
+    volumes:
+      # 持久化配置：/vol1/1000/Docker/namer/namer.cfg
+      - /vol1/1000/Docker/namer:/config
+      # watch/work/failed 在 /vol2/1000/XXX/namer/ 下
+      - /vol2/1000/XXX/namer:/data
+      # 整理完成进已整理
+      - /vol2/1000/XXX/下载/已整理:/dest
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:6980/api/healthcheck"]
+      interval: 1m
+      timeout: 30s
+      retries: 3

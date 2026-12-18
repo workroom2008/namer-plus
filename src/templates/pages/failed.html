@@ -1,0 +1,113 @@
+{% extends "partials/base.html" %}
+{% block title %}未匹配文件{% endblock %}
+{% set active_page = "failed" %}
+{% block content %}
+    <div class="row mb-1">
+        <h5 class="card-title col">未匹配文件</h5>
+        <div class="col">
+            <button id="refreshFiles" type="button" class="btn btn-secondary float-end ms-1" data-target="files" title="刷新">
+                <i class="bi bi-arrow-clockwise"></i>
+            </button>
+            <div id="tableButtons" class="float-end ms-1"></div>
+        </div>
+    </div>
+    <div class="card-text">
+        <div id="filesResult">
+            {% include 'render/failedFiles.html' %}
+        </div>
+    </div>
+{% endblock %}
+{% block external %}
+    {% if config.write_namer_failed_log %}
+        <div id="logFile" class="modal fade" tabindex="-1" aria-labelledby="modalLogsLabel" aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 id="modalLogsLabel" class="modal-title text-truncate">失败日志 <span></span></h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="progress"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+    <div id="searchForm" class="modal fade" tabindex="-1" aria-labelledby="searchFormLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="searchFormLabel" class="modal-title">搜索</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-floating mb-3">
+                        <input id="queryInput" type="text" class="form-control">
+                        <label for="queryInput">搜索关键词</label>
+                    </div>
+                    <div class="form-floating">
+                        <select id="queryType" class="form-select" aria-label="搜索类型">
+                            <option value="Any" selected>全部</option>
+                            <option value="Scenes">场景</option>
+                            <option value="Movies">电影</option>
+                            <option value="JAV">JAV</option>
+                        </select>
+                        <label for="queryType">搜索类型</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                    <button type="button" class="btn btn-primary search" data-bs-target="#searchResults" data-bs-toggle="modal" data-bs-dismiss="modal">
+                        提交
+                    </button>
+                    <button type="button" class="btn btn-danger phash" data-bs-target="#searchResults" data-bs-toggle="modal" data-bs-dismiss="modal">
+                        PHash 搜索
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="searchResults" class="modal fade" tabindex="-1" aria-labelledby="modalSearchResultsLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-fullscreen-lg-down modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 id="modalSearchResultsLabel" class="modal-title text-truncate">搜索结果 <span></span></h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="progress"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-target="#searchForm" data-bs-toggle="modal" data-bs-dismiss="modal">返回</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% if config.allow_delete_files %}
+        <div id="deleteConfirm" class="modal fade" tabindex="-1" aria-labelledby="modalDeleteConfirmLabel" aria-hidden="true">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 id="modalDeleteConfirmLabel" class="modal-title">删除确认</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>确定要删除这个文件吗？删除后无法恢复。</p>
+                        <div class="form-floating">
+                            <input id="deleteFile" type="text" class="form-control" disabled>
+                            <label for="deleteFile">文件</label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <button id="deleteButton" type="button" class="btn btn-danger" data-bs-dismiss="modal">确认删除</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+{% endblock %}
