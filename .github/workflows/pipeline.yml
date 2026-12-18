@@ -18,17 +18,22 @@ jobs:
         with:
           submodules: true
 
-      - name: 设置 Python
+      - name: 设置 Python 与 Poetry（带缓存）
         uses: actions/setup-python@v6
         with:
           python-version: "3.13"
+          cache: pip
 
-      - name: 安装 ffmpeg 与 Poetry
-        run: |
-          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-          pip install poetry==2.5.2
+      - name: 缓存 Poetry 依赖
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pypoetry
+            .venv
+          key: poetry-${{ hashFiles('poetry.lock') }}
+          restore-keys: poetry-
 
-      - name: 设置 pnpm 与 Node
+      - name: 设置 pnpm 与 Node（pnpm 缓存）
         uses: pnpm/action-setup@v6
         with:
           version: 12
@@ -37,11 +42,11 @@ jobs:
           node-version: "26"
           cache: pnpm
 
-      - name: 安装依赖
-        run: poetry install
-
-      - name: 构建前端与工具
+      - name: 安装依赖并构建前端与工具
         run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          pip install poetry==2.5.2
+          poetry install
           pnpm install --frozen-lockfile || pnpm install
           pnpm run build
           git submodule update --init --recursive || true
@@ -59,16 +64,22 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: 构建并推送镜像（只推 latest）
+      - name: 设置 Docker Buildx
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: docker/setup-buildx-action@v3
+
+      - name: 构建并推送镜像（只推 latest，层缓存）
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
-          docker build . \
+          docker buildx build . \
             --build-arg "BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ')" \
             --build-arg "GIT_HASH=${GITHUB_SHA}" \
             --build-arg "PROJECT_VERSION=${VERSION}" \
-            -t "ghcr.io/workroom2008/namer-plus:latest"
-          docker push "ghcr.io/workroom2008/namer-plus:latest"
+            --cache-from type=gha \
+            --cache-to type=gha,mode=max \
+            -t "ghcr.io/workroom2008/namer-plus:latest" \
+            --push
 
       - name: 创建 Release
         if: startsWith(github.ref, 'refs/tags/')
@@ -78,7 +89,7 @@ jobs:
           cat > /tmp/notes.md <<'EOF'
           ## namer-plus
 
-          修复三图、命名与 nfo 重复：plot 全文、outline 首句概要、tag/genre 不再整表双写；poster 竖版海报、fanart 横版背景、thumb 横版缩略且互不相同（缺图按方向裁剪兜底）；命名改 ThePornDB 原样「站点 - 日期 - 标题」，只有年份不补假日期。含全中文界面、设置可编辑、nfo 全字段、字幕跟随、重复跳过、OpenAI 兼容翻译可配第三方。
+          双图取图：poster 用 ThePornDB background 竖版海报，fanart/thumb 用 background_back 大图裁横版，画面源不同（缺 background_back 时回退单图裁剪）；翻译默认提示词优化为自然中文口吻、避免翻译腔。含全中文界面、设置可编辑、nfo 全字段（只留中文译文）、TPDB 原样命名、字幕跟随、重复跳过、OpenAI 兼容翻译可配第三方。流水线加缓存瘦身。
 
           镜像：`ghcr.io/workroom2008/namer-plus:latest`（只留 latest，更新拉 latest 即可）
           EOF

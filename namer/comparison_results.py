@@ -161,6 +161,10 @@ class LookedUpFileInfo:
     """
     The url to download a background image, should it exist.
     """
+    background_back_url: Optional[str] = None
+    """
+    TPDB background_back 大图（与 background 不同画面），用作 fanart/thumb 源图；可能为空。
+    """
     tags: List[str] = field(default_factory=list)
     """
     Tags associated with the video.   Noisy and long list.

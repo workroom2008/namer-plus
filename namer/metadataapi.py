@@ -403,6 +403,14 @@ def __json_to_fileinfo(data: dict, url: str, json_response: str, name_parts: Opt
     if 'background' in data and data['background']:
         file_info.background_url = data['background']['large'] if data['background']['large'] else __get_default_background()
 
+    # background_back 是与 background 不同画面的大图（封底），用作 fanart/thumb 源图；
+    # 字段为 dict{full,large,medium,small}，不少条目全为 None，此时回退单图逻辑。
+    back = data.get('background_back')
+    if isinstance(back, dict):
+        file_info.background_back_url = back.get('large') or back.get('full') or back.get('medium')
+    if not file_info.background_back_url and data.get('back_image'):
+        file_info.background_back_url = data['back_image']
+
     if 'trailer' in data:
         file_info.trailer_url = data['trailer']
 

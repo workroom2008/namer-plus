@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 GOOGLE_TRANSLATE_URL = 'https://translate.googleapis.com/translate_a/single'
 DEFAULT_BASE_URL = 'http://192.168.1.250:8788/v1'
 DEFAULT_MODEL = 'glm-5.4'
-DEFAULT_PROMPT = '将下面的英文翻译成自然流畅的简体中文，只输出译文，不要解释，不要加引号。保留人名、站点名等专有名词原文。'
+DEFAULT_PROMPT = '把下面的英文剧情简介译成简体中文，写得像中文影评里的剧情介绍，读起来是人话、不像机器翻译。按中文表达习惯重组句式，不要逐词直译；少用被动句、长定语和欧化句式，长句拆短，语气自然顺口。人名、站点名等专有名词保留原文。只输出译文，不要解释，不要加引号，不要加标题。'
 
 # 内存缓存：key -> 译文。文件缓存见 _cache_file()。
 _memory_cache: Dict[str, str] = {}

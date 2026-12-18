@@ -63,6 +63,7 @@ def ensure_artwork(
     video_file: Path,
     poster: Optional[Path],
     background: Optional[Path],
+    back: Optional[Path] = None,
     want_poster: bool = True,
     want_fanart: bool = True,
     want_thumb: bool = True,
@@ -74,20 +75,23 @@ def ensure_artwork(
     """
     poster_img = _load_rgb(poster)
     background_img = _load_rgb(background)
-    if poster_img is None and background_img is None:
+    back_img = _load_rgb(back)
+    if poster_img is None and background_img is None and back_img is None:
         return poster, background, None
 
     directory = video_file.parent
     poster_out = background_out = thumb_out = None
     try:
+        # 双图：poster 用 background（竖版海报），fanart/thumb 优先 background_back 大图，
+        # 与 poster 不同画面；缺 back 时回退 background/poster 单图裁剪。
         if want_poster:
-            source = poster_img if poster_img is not None else background_img
+            source = poster_img or background_img or back_img
             poster_out = _save(source, directory / 'poster.jpg', POSTER_SPEC)
         if want_fanart:
-            source = background_img if background_img is not None else poster_img
+            source = back_img or background_img or poster_img
             background_out = _save(source, directory / 'fanart.jpg', FANART_SPEC)
         if want_thumb:
-            source = background_img if background_img is not None else poster_img
+            source = back_img or background_img or poster_img
             thumb_out = _save(source, directory / 'thumb.jpg', THUMB_SPEC)
     except Exception as error:  # noqa: BLE001 - 图片处理失败不阻塞整理
         logger.error('三图规范化失败 {}：{}', video_file, error)

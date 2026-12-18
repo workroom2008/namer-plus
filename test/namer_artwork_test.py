@@ -77,6 +77,26 @@ class ArtworkTest(unittest.TestCase):
             ensure_artwork(video, None, background)
             self._assert_three(directory)
 
+    def test_dual_image_poster_from_background_fanart_from_back(self):
+        """双图：poster 用 background 竖版，fanart/thumb 用 background_back，画面源不同。"""
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            video = directory / 'movie.mp4'
+            video.write_bytes(b'video')
+            Image.new('RGB', (500, 750), (220, 30, 30)).save(directory / 'poster.jpg')
+            Image.new('RGB', (1055, 1500), (220, 30, 30)).save(directory / 'fanart.jpg')
+            back = directory / '.fanart-back.jpg'
+            Image.new('RGB', (1071, 1500), (30, 30, 220)).save(back)
+            ensure_artwork(video, directory / 'poster.jpg', directory / 'fanart.jpg', back=back)
+            self._assert_three(directory)
+            with Image.open(directory / 'poster.jpg') as img:
+                r, g, b = img.convert('RGB').getpixel((img.width // 2, img.height // 2))
+            self.assertGreater(r, b, 'poster 应来自 background（红）')
+            for name in ('fanart.jpg', 'thumb.jpg'):
+                with Image.open(directory / name) as img:
+                    r, g, b = img.convert('RGB').getpixel((img.width // 2, img.height // 2))
+                self.assertGreater(b, r, f'{name} 应来自 background_back（蓝）')
+
 
 if __name__ == '__main__':
     unittest.main()

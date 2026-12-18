@@ -493,7 +493,7 @@ class NamerConfig:
     translate_base_url: str = 'http://192.168.1.250:8788/v1'
     translate_api_key: str = ''
     translate_model: str = 'glm-5.4'
-    translate_prompt: str = '将下面的英文翻译成自然流畅的简体中文，只输出译文，不要解释，不要加引号。保留人名、站点名等专有名词原文。'
+    translate_prompt: str = '把下面的英文剧情简介译成简体中文，写得像中文影评里的剧情介绍，读起来是人话、不像机器翻译。按中文表达习惯重组句式，不要逐词直译；少用被动句、长定语和欧化句式，长句拆短，语气自然顺口。人名、站点名等专有名词保留原文。只输出译文，不要解释，不要加引号，不要加标题。'
     translate_timeout: int = 60
     translate_retries: int = 2
     translate_cache: bool = True

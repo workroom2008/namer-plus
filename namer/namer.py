@@ -314,6 +314,10 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
             poster = get_named_image(new_metadata.poster_url, 'poster.jpg', video_file, config)
         if new_metadata.background_url and ImageDownloadType.BACKGROUND in download_types:
             background = get_named_image(new_metadata.background_url, 'fanart.jpg', video_file, config)
+        back = None
+        back_url = getattr(new_metadata, 'background_back_url', None)
+        if back_url and ImageDownloadType.BACKGROUND in download_types:
+            back = get_named_image(back_url, '.fanart-back.jpg', video_file, config)
         # 三图方向规范化：poster 竖版、fanart 横版背景、thumb 横版缩略且互不相同。
         # TPDB background 可能返回竖图、任一图也可能下载失败，统一按方向裁剪兜底，
         # 绝不把竖图原样复制成 fanart/thumb。
@@ -321,6 +325,7 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
             video_file,
             poster,
             background,
+            back=back,
             want_poster=ImageDownloadType.POSTER in download_types,
             want_fanart=ImageDownloadType.BACKGROUND in download_types,
             want_thumb=bool({ImageDownloadType.POSTER, ImageDownloadType.BACKGROUND} & set(download_types)),
@@ -328,6 +333,8 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
         for artwork in (poster, background, thumb):
             if artwork:
                 set_permissions(artwork, config)
+        if back and Path(back).exists():
+            Path(back).unlink()
 
     # 演员图仅 download_performer_images 开启时下载（且图片总开关 enabled_poster 开启）。
     if config.enabled_poster and getattr(config, 'download_performer_images', False):
