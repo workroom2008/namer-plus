@@ -46,6 +46,8 @@ class ProcessingStatus:
         self._failed = 0
         self._recent = deque(maxlen=10)
         self._last_error: Optional[str] = None
+        self._translate_failed = 0
+        self._last_translate_error: Optional[str] = None
 
     def reset(self):
         with self._lock:
@@ -84,6 +86,12 @@ class ProcessingStatus:
             self._started_at = None
             self._last_activity_at = time.time()
 
+    def note_translate_failure(self, message: str = ''):
+        with self._lock:
+            self._translate_failed += 1
+            self._last_translate_error = message
+            self._last_activity_at = time.time()
+
     def snapshot(self, queue_pending: int = 0, watch_pending: int = 0, work_pending: int = 0) -> dict:
         with self._lock:
             stage = self._stage
@@ -109,6 +117,8 @@ class ProcessingStatus:
                 'completed': self._completed,
                 'failed': self._failed,
                 'last_error': self._last_error,
+                'translate_failed': self._translate_failed,
+                'last_translate_error': self._last_translate_error,
                 'recent': list(self._recent),
             }
 

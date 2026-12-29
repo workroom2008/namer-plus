@@ -62,7 +62,7 @@
       var busy = !!s.busy;
       box.className = 'alert py-2 px-3 mb-3 ' + (busy ? 'alert-info' : (s.failed > 0 && s.recent && s.recent[0] && !s.recent[0].success ? 'alert-warning' : 'alert-secondary'));
       title.textContent = busy ? ('正在处理：' + (s.stage_label || '处理中')) : '空闲，监控 watch 中';
-      counts.textContent = '待处理 ' + (s.pending_total || 0) + ' · 已完成 ' + (s.completed || 0) + ' · 失败 ' + (s.failed || 0);
+      counts.textContent = '待处理 ' + (s.pending_total || 0) + ' · 已完成 ' + (s.completed || 0) + ' · 失败 ' + (s.failed || 0) + (s.translate_failed ? ' · 翻译失败 ' + s.translate_failed : '');
       if (busy && s.current_file) {
         fileEl.style.display = '';
         fileEl.textContent = s.current_file + (s.elapsed_seconds != null ? '（已用 ' + Math.round(s.elapsed_seconds) + ' 秒）' : '');

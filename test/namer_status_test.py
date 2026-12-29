@@ -60,3 +60,19 @@ class StatusTest(unittest.TestCase):
             self.assertIn('namer-progress', html)
             self.assertIn('空闲，监控 watch 中', html)
             self.assertIn('./api/status', html)
+
+
+class TranslatePromptTest(unittest.TestCase):
+    def test_old_default_prompt_upgraded_custom_kept(self):
+        from namer.translate import DEFAULT_PROMPT, OLD_DEFAULT_PROMPTS, effective_prompt
+        for old in OLD_DEFAULT_PROMPTS:
+            self.assertEqual(effective_prompt(old), DEFAULT_PROMPT)
+        self.assertEqual(effective_prompt('我的提示词'), '我的提示词')
+        self.assertIn('示例', DEFAULT_PROMPT)
+
+    def test_split_chunks_long_text(self):
+        from namer.translate import _split_chunks
+        text = ' '.join(['This is a sentence.'] * 80)
+        chunks = _split_chunks(text)
+        self.assertGreater(len(chunks), 1)
+        self.assertTrue(all(len(c) <= 720 for c in chunks))

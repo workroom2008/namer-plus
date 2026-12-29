@@ -493,7 +493,7 @@ class NamerConfig:
     translate_base_url: str = 'http://192.168.1.250:8788/v1'
     translate_api_key: str = ''
     translate_model: str = 'glm-5.4'
-    translate_prompt: str = '把下面的英文剧情简介译成简体中文，写得像中文影评里的剧情介绍，读起来是人话、不像机器翻译。按中文表达习惯重组句式，不要逐词直译；少用被动句、长定语和欧化句式，长句拆短，语气自然顺口。人名、站点名等专有名词保留原文。只输出译文，不要解释，不要加引号，不要加标题。'
+    translate_prompt: str = '你是中文剧情简介编辑。把用户给的英文简介改写成自然口语化的简体中文剧情介绍，像人写的、不像机器翻译：按中文习惯重组句式，长句拆短，少用被动句和长定语，不逐词直译；人名、站点名保留英文原文，不要音译；长度和原文相当，不扩写、不删减、不加评价。只输出译文，不要解释、引号、标题。示例——英文：She has everything she ever wanted, until the day her past comes knocking at the door. 中文：她想要的都有了，直到有一天，过去找上了门。照这个口吻译。'
     translate_timeout: int = 60
     translate_retries: int = 2
     translate_cache: bool = True

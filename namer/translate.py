@@ -9,6 +9,7 @@
 """
 
 import hashlib
+import re
 import json
 import os
 import logging
@@ -24,7 +25,19 @@ logger = logging.getLogger(__name__)
 GOOGLE_TRANSLATE_URL = 'https://translate.googleapis.com/translate_a/single'
 DEFAULT_BASE_URL = 'http://192.168.1.250:8788/v1'
 DEFAULT_MODEL = 'glm-5.4'
-DEFAULT_PROMPT = '把下面的英文剧情简介译成简体中文，写得像中文影评里的剧情介绍，读起来是人话、不像机器翻译。按中文表达习惯重组句式，不要逐词直译；少用被动句、长定语和欧化句式，长句拆短，语气自然顺口。人名、站点名等专有名词保留原文。只输出译文，不要解释，不要加引号，不要加标题。'
+DEFAULT_PROMPT = '你是中文剧情简介编辑。把用户给的英文简介改写成自然口语化的简体中文剧情介绍，像人写的、不像机器翻译：按中文习惯重组句式，长句拆短，少用被动句和长定语，不逐词直译；人名、站点名保留英文原文，不要音译；长度和原文相当，不扩写、不删减、不加评价。只输出译文，不要解释、引号、标题。示例——英文：She has everything she ever wanted, until the day her past comes knocking at the door. 中文：她想要的都有了，直到有一天，过去找上了门。照这个口吻译。'
+
+OLD_DEFAULT_PROMPTS = {
+    '把下面的英文剧情简介译成简体中文，写得像中文影评里的剧情介绍，读起来是人话、不像机器翻译。按中文表达习惯重组句式，不要逐词直译；少用被动句、长定语和欧化句式，长句拆短，语气自然顺口。人名、站点名等专有名词保留原文。只输出译文，不要解释，不要加引号，不要加标题。',
+    '将下面的英文翻译成自然流畅的简体中文，只输出译文，不要解释，不要加引号。保留人名、站点名等专有名词原文。',
+}
+
+
+def effective_prompt(prompt) -> str:
+    """存量旧默认提示词自动升级为新版；用户自定义不覆盖。"""
+    value = str(prompt or '').strip()
+    return DEFAULT_PROMPT if not value or value in OLD_DEFAULT_PROMPTS else value
+
 
 # 内存缓存：key -> 译文。文件缓存见 _cache_file()。
 _memory_cache: Dict[str, str] = {}
@@ -150,7 +163,8 @@ def _openai_chat(text: str, base_url: str, api_key: str, model: str, prompt: str
             {'role': 'system', 'content': prompt or DEFAULT_PROMPT},
             {'role': 'user', 'content': text},
         ],
-        'temperature': 0.2,
+        'temperature': 0.6,
+        'chat_template_kwargs': {'enable_thinking': False},
     }
     response = requests.post(url, json=payload, headers=headers, timeout=timeout)
     response.raise_for_status()
@@ -164,7 +178,7 @@ def _openai_chat(text: str, base_url: str, api_key: str, model: str, prompt: str
         content = choices[0].get('text')
     if isinstance(content, list):  # 部分兼容接口返回分段 content
         content = ''.join(str(part.get('text', '')) if isinstance(part, dict) else str(part) for part in content)
-    result = str(content or '').strip()
+    result = re.sub(r'<think>.*?</think>', '', str(content or ''), flags=re.S).strip()
     if not result:
         raise ValueError('接口返回了空译文')
     return result
@@ -207,7 +221,7 @@ def _translate_via_engine(text: str, config: Any, engine: Optional[str] = None,
         base_url if base_url is not None else _cfg(config, 'translate_base_url', DEFAULT_BASE_URL),
         api_key if api_key is not None else (_cfg(config, 'translate_api_key', '') or ''),
         model if model is not None else _cfg(config, 'translate_model', DEFAULT_MODEL),
-        _cfg(config, 'translate_prompt', DEFAULT_PROMPT),
+        effective_prompt(_cfg(config, 'translate_prompt', DEFAULT_PROMPT)),
         timeout_value,
     )
 
@@ -215,6 +229,22 @@ def _translate_via_engine(text: str, config: Any, engine: Optional[str] = None,
 # ---------------------------------------------------------------------------
 # 对外接口
 # ---------------------------------------------------------------------------
+
+def _split_chunks(text: str, limit: int = 700) -> List[str]:
+    if len(text) <= limit:
+        return [text]
+    sentences = re.split(r'(?<=[.!?。！？])\s+', text)
+    chunks, current = [], ''
+    for sentence in sentences:
+        if current and len(current) + len(sentence) + 1 > limit:
+            chunks.append(current)
+            current = sentence
+        else:
+            current = f'{current} {sentence}'.strip()
+    if current:
+        chunks.append(current)
+    return chunks or [text]
+
 
 def translate_text(text: Optional[str], config: Any = None) -> str:
     """
@@ -231,7 +261,7 @@ def translate_text(text: Optional[str], config: Any = None) -> str:
 
     engine = str(_cfg(config, 'translate_engine', 'openai') or 'openai').strip().lower()
     model = str(_cfg(config, 'translate_model', DEFAULT_MODEL) or '')
-    prompt = str(_cfg(config, 'translate_prompt', DEFAULT_PROMPT) or '')
+    prompt = effective_prompt(_cfg(config, 'translate_prompt', DEFAULT_PROMPT))
     use_cache = bool(_cfg(config, 'translate_cache', True))
     cache_key = _cache_key(engine, model if engine != 'google' else '', prompt if engine != 'google' else '', original)
 
@@ -246,6 +276,17 @@ def translate_text(text: Optional[str], config: Any = None) -> str:
         retries = 2
     retries = max(0, retries)
 
+    # 长简介按句分段翻译再拼接，避免小模型一次吃太长导致漏译/机械。
+    chunks = _split_chunks(original)
+    if len(chunks) > 1:
+        parts = [translate_text(chunk, config) for chunk in chunks]
+        if all(part and part != chunk for part, chunk in zip(parts, chunks)):
+            joined = ''.join(parts)
+            if use_cache:
+                _cache_put(config, cache_key, joined)
+            return joined
+        return original
+
     last_error: Optional[Exception] = None
     for attempt in range(retries + 1):
         try:
@@ -259,10 +300,16 @@ def translate_text(text: Optional[str], config: Any = None) -> str:
         except Exception as error:  # noqa: BLE001 - 翻译失败一律回退原文
             last_error = error
         if attempt < retries:
-            time.sleep(min(0.5 * (attempt + 1), 2.0))
+            # 502/429/超时类退避重试：2s、5s、10s…
+            time.sleep(min(2.0 * (2.5 ** attempt), 15.0))
 
     api_key = _cfg(config, 'translate_api_key', '') or ''
     logger.warning('翻译失败，已回退原文：%s', _sanitize(str(last_error), api_key))
+    try:
+        from namer.status import STATUS
+        STATUS.note_translate_failure(_sanitize(str(last_error), api_key))
+    except Exception:  # noqa: BLE001
+        pass
     return original
 
 
