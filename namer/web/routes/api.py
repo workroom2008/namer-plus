@@ -11,6 +11,7 @@ from flask.wrappers import Response
 from namer import translate as translate_module
 from namer.command import make_command_relative_to, move_command_files
 from namer.configuration import NamerConfig
+from namer.status import STATUS
 from namer.web.actions import delete_file, get_failed_files, get_phash_results, get_queue_size, get_queued_files, get_search_results, human_format, read_failed_log_file
 from namer.web.settings_schema import apply_settings
 
@@ -169,6 +170,31 @@ def get_routes(config: NamerConfig, command_queue: Queue) -> Blueprint:
             timeout=data.get('timeout'),
         )
         return jsonify({'ok': ok, 'message': message})
+
+    def _count_pending(directory) -> int:
+        try:
+            exts = {str(e).lower().lstrip('.') for e in (config.target_extensions or [])}
+            count = 0
+            for path in Path(directory).rglob('*'):
+                if path.is_file() and (not exts or path.suffix.lower().lstrip('.') in exts):
+                    count += 1
+            return count
+        except Exception:  # noqa: BLE001 - 目录不存在等按 0 计
+            return 0
+
+    @blueprint.route('/status', methods=['GET'])
+    @blueprint.route('/v1/status', methods=['GET'])
+    def status() -> Response:
+        """实时处理进度：阶段/当前文件/队列/完成失败数/最近完成。"""
+        try:
+            queue_pending = command_queue.qsize()
+        except Exception:  # noqa: BLE001
+            queue_pending = 0
+        return jsonify(STATUS.snapshot(
+            queue_pending=queue_pending,
+            watch_pending=_count_pending(config.watch_dir),
+            work_pending=_count_pending(config.work_dir),
+        ))
 
     @blueprint.route('/healthcheck', methods=['GET'])
     def healthcheck() -> Response:

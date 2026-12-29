@@ -26,6 +26,7 @@ from namer.configuration_utils import verify_configuration
 from namer.metadataapi import get_user_info
 from namer.name_formatter import PartialFormatter
 from namer.namer import process_file
+from namer.status import STATUS
 from namer.web.server import NamerWebServer
 
 
@@ -153,6 +154,7 @@ class MovieEventHandler(PatternMatchingEventHandler):
             return
 
         logger.info('监控到待处理文件：{}', relative_path)
+        STATUS.set_stage('scanning', path)
 
         # Extra wait time in case other files are copied in as well.
         if self.__namer_config.del_other_files:

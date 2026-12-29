@@ -1,0 +1,62 @@
+"""进度状态接口与首页进度区测试（不联网）。"""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from namer.status import STATUS
+from test.namer_settings_test import make_app
+from test import utils
+
+
+class StatusTest(unittest.TestCase):
+    def setUp(self):
+        STATUS.reset()
+
+    def tearDown(self):
+        STATUS.reset()
+
+    def _client(self, tmp):
+        config = utils.sample_config()
+        (Path(tmp) / 'watch').mkdir(exist_ok=True)
+        (Path(tmp) / 'work').mkdir(exist_ok=True)
+        config.watch_dir = Path(tmp) / 'watch'
+        config.work_dir = Path(tmp) / 'work'
+        return make_app(config).test_client(), config
+
+    def test_idle_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, _ = self._client(tmp)
+            data = client.get('/api/status').get_json()
+            self.assertFalse(data['busy'])
+            self.assertEqual(data['stage'], 'idle')
+            self.assertIn('空闲', data['stage_label'])
+            self.assertEqual(data['completed'], 0)
+
+    def test_busy_stage_and_finish(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, config = self._client(tmp)
+            (config.watch_dir / 'a.mp4').write_bytes(b'x')
+            STATUS.set_stage('searching', 'a.mp4')
+            data = client.get('/api/status').get_json()
+            self.assertTrue(data['busy'])
+            self.assertEqual(data['current_file'], 'a.mp4')
+            self.assertEqual(data['stage_label'], '查询 ThePornDB')
+            self.assertGreater(data['percent'], 0)
+            self.assertEqual(data['watch_pending'], 1)
+            STATUS.finish(True, 'A (2020).mp4')
+            STATUS.finish(False, 'b.mp4', '未匹配到元数据')
+            data = client.get('/api/v1/status').get_json()
+            self.assertFalse(data['busy'])
+            self.assertEqual(data['completed'], 1)
+            self.assertEqual(data['failed'], 1)
+            self.assertEqual(data['recent'][0]['file'], 'b.mp4')
+            self.assertFalse(data['recent'][0]['success'])
+
+    def test_progress_bar_in_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, _ = self._client(tmp)
+            html = client.get('/failed').get_data(as_text=True)
+            self.assertIn('namer-progress', html)
+            self.assertIn('空闲，监控 watch 中', html)
+            self.assertIn('./api/status', html)

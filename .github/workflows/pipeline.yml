@@ -89,7 +89,7 @@ jobs:
           cat > /tmp/notes.md <<'EOF'
           ## namer-plus
 
-          三图原图原样保存不裁切不缩放：poster 用 ThePornDB background 原图，fanart/thumb 用 background_back 原图，movie 缺 background_back 时用第一个可用场景图原图（thumb 与 fanart 同源）；nfo actor/set 只留女性演员，男性过滤。默认命名改「标题 (年份)」文件夹/文件同名（模板仍可配置，{tpdb_name} 保留），nfo title/num 同步。翻译默认提示词优化为自然中文口吻、避免翻译腔。含全中文界面、设置可编辑、nfo 全字段（只留中文译文）、TPDB 原样命名、字幕跟随、重复跳过、OpenAI 兼容翻译可配第三方。流水线加缓存瘦身。
+          新增处理进度显示：Web 顶部常驻进度区，刮削中实时显示当前文件、阶段（扫描/哈希/查 ThePornDB/翻译/下载图片/写 nfo/移动）、进度条、待处理与已完成/失败计数和最近完成列表，空闲明确显示「空闲，监控 watch 中」；新增 /api/status 状态接口。三图原图不裁切、演员只留女性、命名「标题 (年份)」、全中文界面、设置可编辑、OpenAI 兼容翻译等既有定版不变。
 
           镜像：`ghcr.io/workroom2008/namer-plus:latest`（只留 latest，更新拉 latest 即可）
           EOF

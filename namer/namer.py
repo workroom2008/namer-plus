@@ -30,6 +30,7 @@ from namer.metadataapi import get_complete_metadataapi_net_fileinfo, get_image, 
 from namer.moviexml import parse_movie_xml_file, write_nfo
 from namer.mutagen import update_mp4_file
 from namer.name_formatter import PartialFormatter
+from namer.status import STATUS
 from namer.videophash import PerceptualHash, return_perceptual_hash
 
 DESCRIPTION = """
@@ -122,6 +123,7 @@ def tag_in_place(video: Optional[Path], config: NamerConfig, new_metadata: Looke
                 random = ''.join(choices(population=string.ascii_uppercase + string.digits, k=10))
                 poster = get_image(new_metadata.poster_url, random, video, config) if new_metadata.poster_url else None
 
+            STATUS.set_stage('tagging', video)
             logger.info('写入文件内嵌标签：{}', video)
             update_mp4_file(video, new_metadata, poster, ffprobe_results, config)
 
@@ -160,6 +162,7 @@ def process_file(command: Command) -> Optional[Command]:
     The file is then update based on the metadata from the porndb if a mp4.
     """
     logger.info('开始处理：{}', command.input_file)
+    STATUS.set_stage('scanning', command.input_file)
     if command.target_movie_file is not None:
         phash: Optional[PerceptualHash] = None
         new_metadata: Optional[LookedUpFileInfo] = None
@@ -182,15 +185,18 @@ def process_file(command: Command) -> Optional[Command]:
         #    phash = VideoPerceptualHash().get_phash(command.target_movie_file)
         #    todo use phash
         elif new_metadata is None and command.tpdb_id is not None and command.parsed_file is not None:
+            STATUS.set_stage('searching', command.input_file)
             file_infos = get_complete_metadataapi_net_fileinfo(command.parsed_file, command.tpdb_id, command.config)
             if file_infos is not None:
                 new_metadata = file_infos
         elif new_metadata is None and ((command.parsed_file is not None and command.parsed_file.name is not None) or command.config.search_phash):
+            STATUS.set_stage('hashing', command.input_file)
             phash = calculate_phash(command.target_movie_file, command.config) if command.config.search_phash else None
             if phash:
                 logger.info(f'已计算哈希：{phash.to_dict()}')
                 command.parsed_file.hashes = phash
 
+            STATUS.set_stage('searching', command.input_file)
             search_results = match(command.parsed_file, command.config, phash=phash)
             if search_results:
                 matched = search_results.get_match()
@@ -215,7 +221,9 @@ def process_file(command: Command) -> Optional[Command]:
                 failed = move_command_files(command, command.config.failed_dir)
                 if failed is not None and search_results is not None and failed.config.write_namer_failed_log:
                     write_log_file(failed.target_movie_file, search_results, failed.config)
+                STATUS.finish(False, command.input_file, '手动模式，待人工确认')
             else:
+                STATUS.set_stage('probing', command.input_file)
                 ffprobe_results = command.config.ffmpeg.ffprobe(command.target_movie_file)
                 if ffprobe_results:
                     new_metadata.resolution = ffprobe_results.get_resolution()
@@ -242,6 +250,7 @@ def process_file(command: Command) -> Optional[Command]:
                     log_file.unlink()
 
                 try:
+                    STATUS.set_stage('moving', command.input_file)
                     target = move_to_final_location(command, new_metadata)
                 except DuplicateFileError as duplicate:
                     # 重复跳过：不覆盖不删，源文件（含字幕）移到失败目录并写失败日志。
@@ -249,16 +258,23 @@ def process_file(command: Command) -> Optional[Command]:
                     failed = move_command_files(command, command.config.failed_dir)
                     if failed is not None and search_results is not None and failed.config.write_namer_failed_log:
                         write_log_file(failed.target_movie_file, search_results, failed.config)
+                    STATUS.finish(False, command.input_file, '重复文件跳过')
                     return None
                 add_extra_artifacts(target.target_movie_file, new_metadata, search_results, phash, command.config)
                 tag_in_place(target.target_movie_file, command.config, new_metadata, ffprobe_results)
                 send_webhook_notification(target.target_movie_file, command.config)
                 logger.success('处理完成：{} 已移到 {}', command.target_movie_file, target.target_movie_file)
+                STATUS.finish(True, target.target_movie_file)
                 return target
         elif command.inplace is False:
             failed = move_command_files(command, command.config.failed_dir)
             if failed is not None and search_results is not None and failed.config.write_namer_failed_log:
                 write_log_file(failed.target_movie_file, search_results, failed.config)
+            STATUS.finish(False, command.input_file, '未匹配到元数据')
+        else:
+            STATUS.finish(False, command.input_file, '未能处理')
+    else:
+        STATUS.finish(False, command.input_file, '未找到目标视频文件')
 
     return None
 
@@ -300,6 +316,7 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
     if not new_metadata:
         return
 
+    STATUS.set_stage('translating', video_file)
     new_metadata = translate_metadata_if_available(new_metadata, config)
 
     trailer = None
@@ -309,6 +326,7 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
     poster = None
     background = None
     if config.enabled_poster:
+        STATUS.set_stage('downloading_images', video_file)
         download_types = [str(item).lower() for item in (config.download_type or [])]
         if new_metadata.poster_url and ImageDownloadType.POSTER in download_types:
             poster = get_named_image(new_metadata.poster_url, 'poster.jpg', video_file, config)
@@ -344,6 +362,7 @@ def add_extra_artifacts(video_file: Path, new_metadata: LookedUpFileInfo, search
                     performer.image = performer_image
 
     if config.write_nfo:
+        STATUS.set_stage('writing_nfo', video_file)
         write_nfo(video_file, new_metadata, config, trailer, poster, background, phash)
         logger.info('已写入 nfo：{}', video_file.parent / (video_file.stem + '.nfo'))
 
