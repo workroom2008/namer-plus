@@ -275,6 +275,13 @@ def translate_text(text: Optional[str], config: Any = None) -> str:
     except (TypeError, ValueError):
         retries = 2
     retries = max(0, retries)
+    # 小模型单次已等很久时少重试，避免超时叠加：超时>=120秒最多重试1次。
+    try:
+        timeout_cfg = float(_cfg(config, 'translate_timeout', 60) or 60)
+    except (TypeError, ValueError):
+        timeout_cfg = 60.0
+    if timeout_cfg >= 120:
+        retries = min(retries, 1)
 
     # 长简介按句分段翻译再拼接，避免小模型一次吃太长导致漏译/机械。
     chunks = _split_chunks(original)
