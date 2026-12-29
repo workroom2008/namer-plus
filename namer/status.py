@@ -44,7 +44,7 @@ class ProcessingStatus:
         self._last_activity_at = time.time()
         self._completed = 0
         self._failed = 0
-        self._recent = deque(maxlen=10)
+        self._recent = deque(maxlen=5)
         self._last_error: Optional[str] = None
         self._translate_failed = 0
         self._last_translate_error: Optional[str] = None
@@ -84,6 +84,17 @@ class ProcessingStatus:
             self._stage = 'idle'
             self._current_file = None
             self._started_at = None
+            self._last_activity_at = time.time()
+
+    def clear_history(self):
+        """清最近列表与计数，不动当前任务。"""
+        with self._lock:
+            self._recent.clear()
+            self._completed = 0
+            self._failed = 0
+            self._last_error = None
+            self._translate_failed = 0
+            self._last_translate_error = None
             self._last_activity_at = time.time()
 
     def note_translate_failure(self, message: str = ''):

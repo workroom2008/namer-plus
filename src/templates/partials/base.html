@@ -30,7 +30,7 @@
             <div id="namer-progress" class="alert alert-secondary py-2 px-3 mb-3" role="status" aria-live="polite">
                 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                     <strong id="np-title">空闲，监控 watch 中</strong>
-                    <span id="np-counts" class="small text-body-secondary"></span>
+                    <span class="d-inline-flex align-items-center gap-2"><span id="np-counts" class="small text-body-secondary"></span><button type="button" id="np-clear" class="btn btn-sm btn-outline-secondary py-0 px-2">清理</button></span>
                 </div>
                 <div id="np-file" class="small text-truncate mt-1" style="display:none"></div>
                 <div class="progress mt-2" style="height:10px;display:none" id="np-bar-wrap">
@@ -79,6 +79,11 @@
       } else { recent.innerHTML = ''; }
     }).catch(function () { title.textContent = '状态获取失败，稍后重试'; });
   }
+  var clearBtn = document.getElementById('np-clear');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    clearBtn.disabled = true;
+    fetch('./api/status/clear', { method: 'POST', cache: 'no-store' }).then(function () { poll(); }).catch(function () {}).finally(function () { clearBtn.disabled = false; });
+  });
   poll();
   setInterval(poll, 2000);
 })();

@@ -196,6 +196,13 @@ def get_routes(config: NamerConfig, command_queue: Queue) -> Blueprint:
             work_pending=_count_pending(config.work_dir),
         ))
 
+    @blueprint.route('/status/clear', methods=['POST'])
+    @blueprint.route('/v1/status/clear', methods=['POST'])
+    def status_clear() -> Response:
+        """清理最近完成/失败列表与计数，不影响当前任务。"""
+        STATUS.clear_history()
+        return jsonify({'ok': True})
+
     @blueprint.route('/healthcheck', methods=['GET'])
     def healthcheck() -> Response:
         # fmt: off

@@ -60,6 +60,29 @@ class StatusTest(unittest.TestCase):
             self.assertIn('namer-progress', html)
             self.assertIn('空闲，监控 watch 中', html)
             self.assertIn('./api/status', html)
+            self.assertIn('np-clear', html)
+            self.assertIn('清理', html)
+
+    def test_clear_history_keeps_current_task(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            client, _ = self._client(tmp)
+            for i in range(7):
+                STATUS.finish(True, f'f{i}.mp4')
+            STATUS.finish(False, 'bad.mp4', '失败原因')
+            STATUS.note_translate_failure('502')
+            data = client.get('/api/status').get_json()
+            self.assertLessEqual(len(data['recent']), 5)
+            STATUS.set_stage('translating', 'cur.mp4')
+            resp = client.post('/api/status/clear')
+            self.assertEqual(resp.status_code, 200)
+            self.assertTrue(resp.get_json()['ok'])
+            data = client.get('/api/status').get_json()
+            self.assertEqual(data['recent'], [])
+            self.assertEqual(data['completed'], 0)
+            self.assertEqual(data['failed'], 0)
+            self.assertEqual(data['translate_failed'], 0)
+            self.assertTrue(data['busy'])
+            self.assertEqual(data['current_file'], 'cur.mp4')
 
 
 class TranslatePromptTest(unittest.TestCase):
